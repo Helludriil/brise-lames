@@ -56,12 +56,13 @@ const Aide=(()=>{
   if(el&&cible.rune===el){const v=Math.max(1,d-3)-d;plus('Rune '+C.elements[el]+' de la cible',v)}
   if(gap>=2&&C.sheltered(s,cible.p))plus('Abri de la cible',-Math.min(3,d-1));
   if(cible.mark)plus('Cible marquée',8);
-  if(push&&heros){
+  if(push&&!C.mobile(cible))non.push('Trop lourd : le '+nom(cible)+' ne bouge pas');
+  else if(push){
    const h=C.preview(s,n,cible.p);
    if(cible.anchor)non.push('Cible amarrée : elle ne bouge pas');
    else if(h?.v&&cible.hp+h.delta>0){
     if(h.dest===cible.p)non.push(push<0&&gap===1?'Déjà à côté de toi : elle ne bouge pas':h.shock?'Bloquée par l’obstacle : elle ne bouge pas':'Passage bloqué : elle ne bouge pas');
-    else if(!h.combo&&!(h.trapDelta&&cible.hp+h.delta+h.trapDelta<=0))non.push(LIENS.pass+' : '+(u.linked?'synergie déjà utilisée ce tour':voisin(s,u,h.dest)?'cet allié a déjà un bonus':'aucun allié à côté de l’arrivée'));
+    else if(heros&&!h.combo&&!(h.trapDelta&&cible.hp+h.delta+h.trapDelta<=0))non.push(LIENS.pass+' : '+(u.linked?'synergie déjà utilisée ce tour':voisin(s,u,h.dest)?'cet allié a déjà un bonus':'aucun allié à côté de l’arrivée'));
    }
   }
   return {soin,total:d,oui,non};

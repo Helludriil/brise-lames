@@ -5,14 +5,14 @@ const Pose=(()=>{
  const actif=()=>!!e;
  const tour=()=>e.rotation[e.poses.length];
  const bot=t=>level===4||level>0&&t===1;
- const seul=t=>bot(t)||e.confie[t];
+ const loin=t=>Distance.enCombat()&&t!==Distance.camp();
+ const seul=t=>bot(t)||e.confie[t]||loin(t);
  // Rang de jeu du prochain héros posé par une équipe : le premier posé joue en premier.
  const rang=(t,k)=>2*k+(t===e.premier?1:2);
  const reste=t=>e.equipes[t].filter(h=>!e.poses.some(q=>q.h===h));
  const heros=(t,h)=>e.unites.get(h);
- function commencer({carte,equipes}){
+ function commencer({carte,equipes,cle=tideSeed(),premier=Math.random()<.5?0:1}){
   annuler();clearTimeout(timer);
-  const cle=tideSeed(),premier=Math.random()<.5?0:1;
   equipes=structuredClone(equipes);
   // Partie provisoire : elle sert seulement à afficher le terrain et les héros déjà posés.
   s=Combat.duel(carte,equipes,cle);
@@ -53,27 +53,35 @@ const Pose=(()=>{
   $('order').classList.remove('many');
   $('order').innerHTML=[0,1,2,3,4,5].map(i=>{const c=i%2?1-e.premier:e.premier,q=e.poses.filter(q=>q.team===c)[i>>1];return '<div class="medal'+(q?'':' vide')+(!q&&c===t&&i>>1===k?' selected':'')+'" style="--team:'+colors[c]+'" title="'+teams[c]+(q?' · '+roles[q.h.role].name:' · à placer')+'">'+(q?face({role:q.h.role,team:c},42):'<b>'+(i+1)+'</b>')+'</div>'}).join('');
   $('portrait').innerHTML=face(u,84);
-  $('card').innerHTML='<small style="color:'+colors[t]+'">'+teams[t]+(auto?' · pose…':' · à toi')+'</small><h2>'+roles[u.role].name+'</h2><p>'+Combat.maxHp(u)+' PV　<span style="color:#ffcf74">'+u.maxAp+' PA</span>　<span style="color:#70e1db">'+u.maxMp+' PM</span></p><div id="wear">Jouera en position '+rang(t,k)+' sur 6</div><button id="passif" type="button" title="'+passif(u.role).effet+'">✦ '+passif(u.role).nom+'</button>';
+  $('card').innerHTML='<small style="color:'+colors[t]+'">'+teams[t]+(loin(t)?' · ton adversaire':auto?' · pose…':' · à toi')+'</small><h2>'+roles[u.role].name+'</h2><p>'+Combat.maxHp(u)+' PV　<span style="color:#ffcf74">'+u.maxAp+' PA</span>　<span style="color:#70e1db">'+u.maxMp+' PM</span></p><div id="wear">Jouera en position '+rang(t,k)+' sur 6</div><button id="passif" type="button" title="'+passif(u.role).effet+'">✦ '+passif(u.role).nom+'</button>';
   $('passif').onclick=passivePanel;
   for(const m of $('order').children)m.onclick=passivePanel;
   $('actions').classList.remove('manySpells','packed');
   $('actions').replaceChildren(...l.map((h,i)=>{const b=document.createElement('button');b.className=h===e.choix?'on':'';b.disabled=auto||e.piece;b.innerHTML='<kbd>'+(i+1)+'</kbd>'+face({role:h.role,team:t},54)+roles[h.role].name+'<span>'+portee(h)+'</span>';b.onclick=()=>{e.choix=h;affiche()};return b}));
-  $('end').textContent=auto?'Placement…':'Placer pour moi';$('end').disabled=auto||e.piece;
+  $('end').textContent=loin(t)?'Il se place…':auto?'Placement…':'Placer pour moi';$('end').disabled=auto||e.piece;
   $('end').title='Le jeu pose tes héros restants à ta place.';
   $('difficulty').value=level;$('difficulty').disabled=true;
   $('arena').classList.toggle('auto',auto||e.piece);
   playback();board();
-  if(auto&&!e.piece)attend(()=>{const [i,p]=Placement.choisir(Combat,e.carte,t,l,e.poses,e.premier,Math.random,e.confie[t]&&!bot(t)?3:level===4?bots[t]:level);poser(l[i],p)},700);
+  if(auto&&!e.piece&&!loin(t))attend(()=>{const [i,p]=Placement.choisir(Combat,e.carte,t,l,e.poses,e.premier,Math.random,e.confie[t]&&!bot(t)?3:level===4?bots[t]:level);poser(l[i],p)},700);
  }
  const portee=h=>{const p=Placement.profil(Combat,h).portee;return p===1?'Au contact':'Portée '+p};
  function poser(h,p){
   const t=tour(),u=heros(t,h);
+  if(!loin(t))Distance.pose(e.equipes[t].indexOf(h),p);
   e.poses.push({team:t,h,p});u.p=p;u.hp=Combat.maxHp(u);
   Son.start();Son.fx?.('fer',.3);
   if(e.poses.length<6){affiche();return}
   // On montre le dernier héros posé avant de commencer.
   mode='pose';s.i=u.id;hover=-1;$('arena').classList.add('auto');$('end').disabled=true;for(const b of $('actions').children)b.disabled=true;
   board();attend(lancer,900);
+ }
+ // Héros posé par le joueur d'en face : mêmes contrôles que pour un clic.
+ function distant(i,p){
+  if(!e||e.piece||e.poses.length>5||!loin(tour()))return false;
+  const t=tour(),h=e.equipes[t][i];
+  if(!h||!reste(t).includes(h)||!Number.isInteger(p)||camp(p)!==t||at(s,p))return false;
+  poser(h,p);return true;
  }
  function lancer(){
   const {equipes,cases}=Placement.bilan(e.poses),{carte,cle,premier}=e;
@@ -88,7 +96,7 @@ const Pose=(()=>{
   if(e.piece)return 'Pile ou face…';
   if(e.poses.length===6)return 'Tout le monde est en place.';
   const t=tour(),nom=roles[e.choix.role].name;
-  if(p<0)return seul(t)?teams[t]+' place un héros…':'Pose '+nom+' dans ta zone '+(t?'corail':'turquoise')+'. Tu peux choisir un autre héros en bas.';
+  if(p<0)return loin(t)?'Ton adversaire place un héros…':seul(t)?teams[t]+' place un héros…':'Pose '+nom+' dans ta zone '+(t?'corail':'turquoise')+'. Tu peux choisir un autre héros en bas.';
   if(maps[s.map].walls.includes(p))return 'Obstacle · bloque la marche et la vue.';
   const v=at(s,p);if(v)return teams[v.team]+' · '+Combat.unitName(v)+' · '+v.hp+' PV';
   const c=camp(p);if(c===null)return 'Zone neutre · personne ne commence ici.';
@@ -105,5 +113,5 @@ const Pose=(()=>{
  }
  function confier(){if(e&&!e.piece&&e.poses.length<6&&!seul(tour())){e.confie[tour()]=true;affiche()}}
  const etat=()=>'Placement, '+(e?e.poses.length:0)+' héros posés sur 6';
- return {actif,commencer,annuler,affiche,camp,ouverte,conseil,clic,confier,etat,tour:()=>e&&e.poses.length<6?tour():null};
+ return {actif,distant,pret:()=>!!e&&!e.piece&&e.poses.length<6,commencer,annuler,affiche,camp,ouverte,conseil,clic,confier,etat,tour:()=>e&&e.poses.length<6?tour():null};
 })();

@@ -106,7 +106,7 @@ const TEMPO=1.2,PAUSE={pas:260,sort:600,ko:950,tour:120};
 let repit=PAUSE.pas;
 const watching=()=>level===4;
 const aiLevel=()=>watching()?bots[active(s).team]:level;
-const auto=()=>s.winner===null&&(watching()||level>0&&active(s).team===1);
+const auto=()=>s.winner===null&&(watching()||level>0&&active(s).team===1||Distance.attente());
 function playback(){
  const on=watching();
  document.querySelector('main').classList.toggle('watching',on);
@@ -142,18 +142,19 @@ function schedule(){
  if(Pose.actif())return;
  const cpu=auto();
  $('difficulty').value=level;
- $('difficulty').disabled=cpu;
+ $('difficulty').disabled=cpu||Distance.enCombat();
  $('end').disabled=cpu;
- $('end').textContent=cpu?'IA · '+difficulties[level]:'Fin du tour';
+ $('end').textContent=Distance.enCombat()&&cpu?'Tour adverse':cpu?'IA · '+difficulties[level]:'Fin du tour';
  $('arena').classList.toggle('auto',cpu);
  if(!cpu){planned=null;return}
  for(const btn of $('actions').children)btn.disabled=true;
+ if(Distance.enCombat()){planned=null;return}   // les coups arrivent par la liaison
  if(!planned||planned.state!==s||planned.id!==s.i)planned={state:s,id:s.i,moves:null};
  if(!watching()||!paused)timer=setTimeout(runOpponent,(repit+(planned.moves?0:PAUSE.tour))/(watching()?rate:1));
 }
 async function runOpponent(single=false){
  if(watching()&&paused&&!single)return;
- if(!auto()||busy||!planned)return;
+ if(!auto()||busy||!planned||Distance.enCombat())return;
  if($('modal').open||document.hidden||Accueil.ouvert()){timer=setTimeout(runOpponent,300);return}
  if(!replay&&!planned.moves)planned.moves=Adversaire.plan(s,aiLevel());
  if(replay&&!replay.length){paused=true;planned=null;dialog('Replay incomplet','Ce combat ne peut pas être terminé. Lance une autre simulation.');return}
@@ -203,7 +204,7 @@ const effects={ward:'Bouclier de 15 PV, sans cumul · 1/tour',blink:'Téléporta
 function describe([name,cost,min,max,dmg,push,effect,el,rate,cd,chance,pet]){
  const head=name+(cd?' · recharge '+cd+' tour'+(cd>1?'s':''):'')+' · '+(el?Combat.elements[el]+' · ':'')+cost+' PA · '+min+'–'+max+' PO · ';
  if(pet)return head+pet.hp+' PV · '+pet.mp+' PM · '+pet.attack+' '+pet.damage+' dégâts à '+pet.range+' PO'+(pet===Combat.beasts[7]?' · tacle':'');
- const detail={bet:'Prochaine attaque +10 ('+chance+' %) ou −4',dice:chance+' % de doubler · '+Math.round(dmg/2)+' ou '+dmg*2+' dégâts',omen:'Soin 50/50 · '+(-dmg-8)+' ou '+(-dmg+8)+' PV',bash:dmg+' dégâts · bonus égal à la moitié du bouclier, max +10',burst:dmg+' dégâts · consomme les charges · 1/tour',rage:dmg+' dégâts · +1 par 4 PV perdus, max +14',venom:dmg+' dégâts, puis 6 en fin de manche ×2 · 1/tour',clean:'Soin '+(-dmg)+' et dissipe venin, marque et malus · 1/tour',break:dmg+' dégâts après destruction du bouclier'};
+ const detail={bet:'Prochaine attaque +10 ('+chance+' %) ou −4',dice:chance+' % de doubler · '+Math.round(dmg/2)+' ou '+dmg*2+' dégâts',omen:'Soin 50/50 · '+(-dmg-8)+' ou '+(-dmg+8)+' PV',bash:dmg+' dégâts · bonus égal à la moitié du bouclier, max +10',burst:dmg+' dégâts · consomme les charges · 1/tour',rage:dmg+' dégâts · +1 par 4 PV perdus, max +14',venom:dmg+' dégâts, puis 6 en fin de manche ×2 · 1/tour',clean:'Soin '+(-dmg)+' · enlève poison, marque et malus de n’importe quelle classe · 1/tour',break:dmg+' dégâts après destruction du bouclier'};
  if(detail[effect])return head+detail[effect];
  return head+(effect==='area'?dmg+' dégâts en croix':effect==='drain'?dmg+' dégâts':effects[effect]||(dmg<0?'Soin +'+(-dmg):dmg+' dégâts')+(push<0?' · attire de 2 cases'+(name==='Grappin'&&Combat.options.hisser&&!s.flat?', même en montée':''):push?' • repousse de 2 cases':''))+(rate?' · vol de vie '+rate+' % · 1 fois par tour':'');
 }
@@ -436,6 +437,8 @@ function passif(role){
  const [nom,...suite]=roles[role].passive.split(' · ');let effet=suite.join(' · ');
  effet=effet[0].toUpperCase()+effet.slice(1);
  if(precisions[role])effet+=' '+precisions[role];
+ effet=effet.replace('Esquive le tacle.','Quitte le contact d’un ennemi sans payer de PM en plus.');
+ if([1,7,13].includes(role))effet+=' Tacle : le quitter coûte 1 PM de plus aux ennemis.';
  if(!s.flat&&!Combat.climb({role}))effet+=' Monte d’un niveau pour 1 PM.';
  return {nom,effet};
 }
@@ -458,6 +461,7 @@ function petPanel(a,pets){
  const buttons=[...$('modal').querySelectorAll('[data-pet]')];
  for(const b of buttons)b.onclick=()=>{
   if(Combat.command(s,Number(b.dataset.pet),Number(b.dataset.order))){
+   Distance.ordre(Number(b.dataset.pet),Number(b.dataset.order));
    for(const el of buttons)if(el.dataset.pet===b.dataset.pet)el.setAttribute('aria-pressed',String(el===b));
    board();
   }
@@ -483,7 +487,7 @@ function render(note){
  $('water').previousElementSibling.style.display='block';
  $('water').previousElementSibling.textContent='Puis '+phase[Combat.tideAt(s,s.round+1)+1].toLowerCase();
  $('portrait').innerHTML=face(a,84);
- $('card').innerHTML=`<small style="color:${c}">${watching()?'IA':level?(a.team?'IA':'Vous'):'Équipe'} · ${teams[a.team]} </small><h2>${role.name}</h2><p>${a.hp}/${Combat.maxHp(a)} PV${a.shield?' ◆'+a.shield:''}　<span style="color:#ffcf74">${a.ap} PA</span>　<span style="color:#70e1db">${a.mp} PM</span></p><div id="wear">${a.pass?'Passe +4':a.linked?'✦ Combo joué':a.role===8?'Charges '+a.charges+'/2':a.boost?'Attaque '+(a.boost>0?'+':'')+a.boost:a.items.filter(Boolean).length+' objet(s)'} · ${Combat.elements[a.rune]}</div><button id="passif" type="button" title="${passif(a.role).effet}">✦ ${passif(a.role).nom}</button>`;
+ $('card').innerHTML=`<small style="color:${c}">${Distance.enCombat()?(a.team===Distance.camp()?'Vous':'Adversaire'):watching()?'IA':level?(a.team?'IA':'Vous'):'Équipe'} · ${teams[a.team]} </small><h2>${role.name}</h2><p>${a.hp}/${Combat.maxHp(a)} PV${a.shield?' ◆'+a.shield:''}　<span style="color:#ffcf74">${a.ap} PA</span>　<span style="color:#70e1db">${a.mp} PM</span></p><div id="wear">${a.pass?'Passe +4':a.linked?'✦ Combo joué':a.role===8?'Charges '+a.charges+'/2':a.boost?'Attaque '+(a.boost>0?'+':'')+a.boost:a.items.filter(Boolean).length+' objet(s)'} · ${Combat.elements[a.rune]}</div><button id="passif" type="button" title="${passif(a.role).effet}">✦ ${passif(a.role).nom}</button>`;
  const pets=a.role===5?Combat.summons(s,a.id):[];
  const noSpirit=a.role===5&&!pets.length;
  if(pets.length&&!auto()&&s.winner===null){
@@ -507,7 +511,7 @@ function render(note){
   if(id==='anchor'){
    const ally=Combat.rescueTarget(s,a);
    if(Accueil.refuse(id))return;
-   Accueil.noter(structuredClone(s),id);Son.start();Son.fx('fer',.45);play(s,id);mode='move';
+   Accueil.noter(structuredClone(s),id);Son.start();Son.fx('fer',.45);play(s,id);Distance.coup(id,null,0);mode='move';
    render(ally?rescueInfo(ally)+(demo==='releve'&&s.round===1?' · Clique deux fois sur Fin du tour.':''):anchorInfo(a));Accueil.apres(id);return;
   }
   Son.start();mode=mode===id?'move':id;render();
@@ -526,7 +530,7 @@ function render(note){
   button.onpointerenter=()=>{$('hint').textContent=describe(Combat.skill(a,i))};
   button.onpointerleave=()=>{$('hint').textContent=tip};
  }
- tip=note||(auto()?'IA · '+role.name+' prépare son tour…':a.anchor||Combat.drift(s,a)!==a.p||Combat.driftInfo(s,a).hit?anchorInfo(a):null)||(routes.size?'Clique sur une case turquoise pour avancer ou choisis un sort puis une cible.':'Choisis une action ou termine ton tour.');
+ tip=note||(Distance.enCombat()&&auto()?'Ton adversaire joue avec '+role.name+'…':auto()?'IA · '+role.name+' prépare son tour…':a.anchor||Combat.drift(s,a)!==a.p||Combat.driftInfo(s,a).hit?anchorInfo(a):null)||(routes.size?'Clique sur une case turquoise pour avancer ou choisis un sort puis une cible.':'Choisis une action ou termine ton tour.');
  if(typeof mode==='number'){
   tip=describe(Combat.skill(a,mode));
   if(!Array.from({length:81},(_,p)=>preview(s,mode,p)).some(h=>h?.v))tip+=' · Aucune cible';
@@ -544,8 +548,9 @@ async function execute(n,p,cpu=false,rollValue){
  if(Pose.actif())return;
  if(cpu!==auto()||busy||s.winner!==null)return;
  if(!cpu&&Accueil.refuse(n))return;
- if(n==='boots'){play(s,n);render(anchorInfo(active(s)));return}
+ if(n==='boots'){if(play(s,n)&&!cpu)Distance.coup(n,null,0);render(anchorInfo(active(s)));return}
  const difficulty=aiLevel();
+ if(!cpu&&Distance.enCombat())rollValue=Math.random();
  const old=structuredClone(s),a=active(old),u=at(s,p),hit=typeof n==='number'?preview(s,n,p):null;
  if(!play(s,n,p,rollValue===undefined?Math.random:()=>rollValue)){
   if(cpu&&replay){paused=true;planned=null;dialog('Replay incompatible','Une action du combat enregistré est invalide.');return}
@@ -553,6 +558,7 @@ async function execute(n,p,cpu=false,rollValue){
   $('hint').textContent=typeof n==='number'?Aide.refus(s,n,p)||'Cible impossible.':u?teams[u.team]+' · '+Combat.unitName(u)+' · '+u.hp+' PV':"Déplacement impossible.";
   return;
  }
+ if(!cpu)Distance.coup(n,p,rollValue);
  Accueil.noter(old,n,p,hit);
  const jeu=s;
  Son.start();Son.before(a,n,hit);
@@ -635,7 +641,7 @@ function persist(key,a){
 }
 function record(){
  const history=readList(journal);
- history.unshift({time:Date.now(),winner:s.winner,round:s.round,map:s.map,level,bots:watching()?bots.slice():null,counts:parties.map(p=>p.length)});
+ history.unshift({time:Date.now(),winner:s.winner,round:s.round,map:s.map,level,bots:watching()?bots.slice():null,counts:parties.map(p=>p.length),...(s.abandon===undefined?{}:{abandon:s.abandon}),...(Distance.enCombat()?{distance:true}:{})});
  persist(journal,history);
 }
 const labPanel=`<details id="laboratory"><summary>Laboratoire d’équilibrage　·　Simuler et revoir</summary>
@@ -848,7 +854,7 @@ function bindLab(read){
   worker.postMessage({...config,total,mix,auto:$('labMix').value==='2',seed:1+Math.floor(Math.random()*1e8)});
  };
  $('replay').onclick=()=>{
-  stop();clearTimeout(timer);level=4;planned=null;paused=false;
+  stop();Distance.quitter();clearTimeout(timer);level=4;planned=null;paused=false;
   parties=example.parties;bots=example.bots;replay=example.moves;
   s=Combat.duel(example.map,parties,example.key);Reparties.reset(s);mode='move';modal.close();Son.start(true);render();
  };
@@ -881,11 +887,20 @@ function atelier(fresh=false,initial=level){
  <div class="match"><button id="sample">Duel équilibré</button><button id="pack">Meute de l’Invocateur</button><button id="special">Nouvelles classes</button><button id="duel">Mage renforcé contre trio équilibré</button><button id="swap">Inverser les camps</button><button id="zero">Tout remettre à zéro</button><span id="details" role="status"></span></div>
  <details id="history"><summary>Historique local · ${history.length} duels · Turquoise ${tally(0)} V · Corail ${tally(1)} V · Nuls ${tally(2)}</summary></details>`,'Lancer le duel');
  bindLab(()=>({draft,arena:Number($('mapChoice').value),levels:[0,1].map(n=>Number($('bot'+n).value))}));
+ // À distance, chacun ne compose que son équipe ; le lieu est déjà choisi.
+ const seulement=Distance.salon()?Distance.camp():null;
+ if(seulement!==null){
+  draft=ready();t=seulement;choice=0;
+  for(const id of ['opponent','laboratory','history','randomFoe','sample','pack','special','duel','swap','zero'])$(id).style.display='none';
+  $('mapChoice').parentElement.style.display='none';$('team'+(1-t)).parentElement.style.display='none';$('verifyTeam'+t).style.display='none';
+  $('workshop').classList.add('seul');
+  $('modal').querySelector('h2').textContent='Compose ton équipe';
+ }
  $('mapChoice').value=s.map;
  bots.forEach((v,i)=>$('bot'+i).value=v);
  for(const h of history){
   const line=document.createElement('div');
-  line.textContent=new Date(h.time).toLocaleDateString('fr-FR')+' · '+maps[h.map].name+' · '+h.counts.join(' v ')+' · '+(h.level===4&&Array.isArray(h.bots)?'Spectateur · '+h.bots.map(n=>difficulties[n]).join(' / '):difficulties[h.level])+' · '+(teams[h.winner]||'Nul')+' · '+h.round+' manches';
+  line.textContent=new Date(h.time).toLocaleDateString('fr-FR')+' · '+maps[h.map].name+' · '+h.counts.join(' v ')+' · '+(h.distance?'À distance':h.level===4&&Array.isArray(h.bots)?'Spectateur · '+h.bots.map(n=>difficulties[n]).join(' / '):difficulties[h.level])+' · '+(teams[h.winner]||'Nul')+' · '+h.round+' manches';
   $('history').append(line);
  }
  function lists(){
@@ -928,8 +943,8 @@ function atelier(fresh=false,initial=level){
   $('autoTeams').hidden=choice!==4;
   $('randomFoe').hidden=!(choice>0&&choice<4);
   $('bots').hidden=choice!==4&&!$('laboratory').open;
-  $('new').textContent=choice===4?'Regarder le duel':'Lancer le duel';
-  $('explain').textContent=explanation[choice];
+  $('new').textContent=seulement!==null?'Prendre cette équipe':choice===4?'Regarder le duel':'Lancer le duel';
+  $('explain').textContent=seulement!==null?'Trois héros, dans la limite du budget.':explanation[choice];
   const errors=[];
   for(const side of [0,1]){
    const b=estimate(side),team=teams[side],group=draft[side];
@@ -992,6 +1007,7 @@ function atelier(fresh=false,initial=level){
  $('swap').onclick=()=>{draft.reverse();t=1-t;refresh('Camps inversés.')};
  $('sample').onclick=()=>{draft=ready();t=i=0;refresh()};
  $('new').onclick=()=>{
+  if(seulement!==null){$('modal').close();Distance.choisi(draft[seulement]);return}
   const carte=Number($('mapChoice').value);
   if(choice===4)bots=[0,1].map(n=>Number($('bot'+n).value));
   launch();
@@ -1003,6 +1019,27 @@ function atelier(fresh=false,initial=level){
  refresh();
 }
 $('volume').onclick=()=>Son.panel();
+// Abandon : contre l'ordinateur, c'est toujours le joueur ; à deux, c'est l'équipe dont c'est le tour.
+const peutAbandonner=()=>!watching()&&s.winner===null&&!Pose.actif()&&!Accueil.enTuto();
+function abandonner(){
+ if(!peutAbandonner()||busy)return;
+ const jeu=s,camp=Distance.enCombat()?Distance.camp():level?0:active(s).team;
+ dialog(level||Distance.enCombat()?'Abandonner le combat ?':teams[camp]+' abandonne ?','<p>L’équipe '+teams[1-camp]+' gagnera ce combat tout de suite.</p>','Abandonner');
+ $('close').textContent='Continuer le combat';
+ $('new').onclick=()=>{
+  $('modal').close();
+  if(s!==jeu||busy||!peutAbandonner())return;
+  Distance.abandon();capituler(camp);
+ };
+}
+function capituler(camp){
+ clearTimeout(timer);planned=null;clearExpression();mode='move';
+ s.winner=1-camp;s.abandon=camp;
+ render();record();
+ dialog('Victoire · '+teams[s.winner],'<p>L’équipe '+teams[camp]+' abandonne à la manche '+s.round+'.</p>','Nouveau match',true);
+ Accueil.fin();Son.finish();
+}
+$('abandon').onclick=abandonner;
 $('setup').onclick=()=>atelier(true);
 $('reset').onclick=()=>dialog('Préparer un nouveau match ?','<p>Chaque camp repart avec 6 000 pièces. Les modèles enregistrés restent disponibles.</p>','Nouveau match');
 $('reliefLabels').onclick=()=>{
@@ -1010,7 +1047,7 @@ $('reliefLabels').onclick=()=>{
  const suite={utiles:'tous',tous:'aucun',aucun:'utiles'},v=suite[$('arena').dataset.niveaux||'utiles'];
  $('arena').dataset.niveaux=v;$('reliefLabels').textContent='Niveaux : '+v;
 };
-$('help').onclick=()=>dialog(maps[s.map].name,`${s.flat?'<p>Terrain plat · Aucun bonus de hauteur.</p>':'<p><b>Hauteurs '+Combat.options.bonus+' · '+Combat.options.mp+' PM de base</b></p><p>Les niveaux vont de 0 à 2. Le bouton sous le compteur de manches montre les niveaux utiles (cases où tu peux agir et case survolée), tous, ou aucun. Avancer ou descendre coûte 1 PM. Monter coûte 2 PM, ou 1 PM pour l’Assassin, le Bastion et le Berserker, et demande une marche intermédiaire pour passer de 0 à 2. Le Grappin du Corsaire peut tirer un ennemi vers le haut, un niveau par case. Le relief ne bloque ni la vue ni les bonds.</p><p>Depuis une case plus haute, héros et créatures gagnent '+(Combat.highland.power?'2 dégâts directs':'')+(Combat.highland.range?(Combat.highland.power?' et ':'')+'1 case de portée sur les attaques à distance':'')+'. Le bonus reste le même pour un ou deux niveaux.</p><p>Poussée ou attraction vers le bas · 6 dégâts par niveau, absorbables par le bouclier. Une marche bloque le déplacement'+(Combat.options.step?' et inflige 4 dégâts en cas de poussée.':' sans choc.')+'</p>'}<p><b>Objets du rivage.</b> L’Anneau du ressac pousse une case plus loin. Les Bottes d’écume permettent de refuser le courant sans dépenser de PA, sans protéger des poussées. L’Amulette du guetteur ajoute 4 dégâts directs si un allié a posé la marque.</p><p><b>Choc.</b> Une poussée ou la marée contre un rocher inflige 8 dégâts une seule fois par effet. Le bouclier absorbe ces dégâts. Aucun choc contre une unité ou le bord, en cas d’attirance, pour les héros amarrés ou les invocations.</p>
+$('help').onclick=()=>dialog(maps[s.map].name,`${s.flat?'<p>Terrain plat · Aucun bonus de hauteur.</p>':'<p><b>Hauteurs '+Combat.options.bonus+' · '+Combat.options.mp+' PM de base</b></p><p>Les niveaux vont de 0 à 2. Le bouton sous le compteur de manches montre les niveaux utiles (cases où tu peux agir et case survolée), tous, ou aucun. Avancer ou descendre coûte 1 PM. Monter coûte 2 PM, ou 1 PM pour l’Assassin, le Bastion et le Berserker, et demande une marche intermédiaire pour passer de 0 à 2. Le Grappin du Corsaire peut tirer un ennemi vers le haut, un niveau par case. Le relief ne bloque ni la vue ni les bonds.</p><p>Depuis une case plus haute, héros et créatures gagnent '+(Combat.highland.power?'2 dégâts directs':'')+(Combat.highland.range?(Combat.highland.power?' et ':'')+'1 case de portée sur les attaques à distance':'')+'. Le bonus reste le même pour un ou deux niveaux.</p><p>Poussée ou attraction vers le bas · 6 dégâts par niveau, absorbables par le bouclier. Une marche bloque le déplacement'+(Combat.options.step?' et inflige 4 dégâts en cas de poussée.':' sans choc.')+'</p>'}<p><b>Objets du rivage.</b> L’Anneau du ressac pousse une case plus loin. Les Bottes d’écume permettent de refuser le courant sans dépenser de PA, sans protéger des poussées. L’Amulette du guetteur ajoute 4 dégâts directs si un allié a posé la marque.</p><p><b>Choc.</b> Une poussée ou la marée contre un rocher inflige 8 dégâts une seule fois par effet. Le bouclier absorbe ces dégâts. Aucun choc contre une unité ou le bord, en cas d’attirance, pour les héros amarrés ou le Golem. La marée ne déplace pas les invocations.</p>
 <p><b>Abri.</b> Juste à côté d’un rocher, hors diagonale, tu subis 3 dégâts directs de moins à partir de 2 cases du lanceur (minimum 1 avant bouclier). Les abris ne se cumulent pas. La distance se mesure pour chaque cible, même en zone. Pièges, venin et chocs ignorent l’abri.</p>
 <p><b>Tacle.</b> Quitter le contact d’un Chevalier, Bastion ou Berserker ennemi, ou d’un Golem hostile, coûte 1 PM de plus par déplacement. L’Assassin esquive ce surcoût. Les sauts restent libres.</p><p><b>Techniques.</b> Les trois derniers sorts bloquent leur réutilisation pendant un ou deux tours complets. Le passif de chaque héros apparaît dans l’atelier, puis sous son nom pendant le combat. Clique dessus ou sur un portrait en haut pour voir les six.</p><p><b>Spectateur.</b> Dans Nouveau match, choisis Spectateur et règle chaque IA. Auto tire deux trios et répartit les 6 000 pièces de chaque camp entre héros, sorts, runes et objets. Espace suspend la lecture après l’action en cours. En pause, la flèche droite avance d’une action. Les vitesses modifient aussi les animations. Les PV affichés par équipe excluent boucliers et invocations.</p><p>Éliminez tous les héros adverses. La flèche dorée indique qui joue. En solo, vous contrôlez les Turquoises. L’IA joue les Corail automatiquement. Le menu sous le titre permet de changer de niveau pendant votre tour. Pour jouer à deux, choisissez « Deux joueurs » dans Nouveau match.</p>
 <p><b>Équipement.</b> Chaque camp dispose de 6 000 pièces pour trois héros, doublons et triplés autorisés. Le premier sort est inclus, puis chaque sort supplémentaire coûte 250 pièces. Chaque héros peut porter six objets et une rune. La lame solaire ajoute 3 dégâts directs. Les runes ajoutent 3 aux dégâts directs ou aux soins de leur élément et réduisent de 3 les dégâts directs reçus de cet élément avant bouclier. Les pièges et les attaques des invocations sont neutres. La lunette augmente les portées supérieures à 1, sauf les sauts.</p>
@@ -1022,7 +1059,7 @@ $('help').onclick=()=>dialog(maps[s.map].name,`${s.flat?'<p>Terrain plat · Aucu
 <p><b>Hasard.</b> Le Flambeur peut doubler ou diviser ses dégâts par deux. L’Oracle tente un soin variable ou mise sur un bouclier. Un bonus ou malus d’attaque est consommé au prochain coup direct.</p>
 <p><b>Mage.</b> Nova frappe uniquement les ennemis dans la croix orange. L’Éclipse permet de traverser un obstacle.</p>
 <p><b>Assassin.</b> Les pièges sont visibles et arrêtent le premier ennemi qui y entre, même par poussée ou marée. Seul l’Assassin peut voler de la vie. Sangsue rend 50 % des PV retirés après bouclier, arrondis en dessous, une fois par tour.</p>
-<p><b>Invocateur.</b> Deux créatures vivantes au maximum par maître. Elles agissent dès la fin de son tour, dans l’ordre d’apparition. Le bouton Ordres permet de choisir gratuitement leur comportement individuel. Elles disparaissent avec leur maître et ne comptent pas pour la victoire. Relais échange ta position avec une de tes créatures visible et à portée.</p>
+<p><b>Invocateur.</b> Deux créatures vivantes au maximum par maître. Elles agissent dès la fin de son tour, dans l’ordre d’apparition. Le bouton Ordres permet de choisir gratuitement leur comportement individuel. Elles disparaissent avec leur maître et ne comptent pas pour la victoire. Relais échange ta position avec une de tes créatures visible et à portée. Une poussée ou une attirance déplace le Loup et le Feu follet, avec les mêmes chocs et chutes qu’un héros. Le Golem est trop lourd : il ne bouge pas.</p>
 <p><b>✦ Synergies · une par héros et par tour.</b> La première occasion jouée déclenche le bonus. Une étoile dorée indique la cible avant validation. Les invocations ne participent pas.</p>
 <p><b>Tir croisé.</b> À 3 cases ou plus, un sort offensif sur une seule cible, sans poussée ni attraction, gagne 3 dégâts si un autre héros allié touche la case ennemie par un côté.</p>
 <p><b>Passe décisive.</b> Pousse ou attire un héros ennemi à côté d’un coéquipier. Si l’ennemi survit, le premier allié adjacent disponible dans l’ordre du tour gagne +4 à sa prochaine attaque. Une seule passe en attente par héros.</p>

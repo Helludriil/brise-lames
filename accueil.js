@@ -1,7 +1,7 @@
 "use strict";
 // Écran d'accueil, chemin vers le combat, tutoriel jouable et avis des joueurs. Chargé avant jeu.js, qui appelle demarre() une fois prêt.
 const Accueil=(()=>{
- const VERSION='V32 en ligne',CLE='brise-lames.tutoriel.v1';
+ const VERSION='V34 à distance',CLE='brise-lames.tutoriel.v1';
  const ecran=document.getElementById('accueil'),fond=document.querySelector('main');
  let pret=false;
  const bouton=(texte,action,classe='')=>{const b=document.createElement('button');b.type='button';b.className=classe;b.innerHTML=texte;b.onclick=action;return b};
@@ -25,39 +25,45 @@ const Accueil=(()=>{
   t.innerHTML='<h1>Brise-Lames</h1><p>Port-à-Faux est bâtie sur la coquille de Bernard. Trois héros contre trois, une seule guilde décide où il va.</p>';
   const jouer=bouton('Jouer',mode_,neuf?'':'primary'),apprendre=bouton('Apprendre à jouer'+(neuf?'<small>Première partie ? Commence ici.</small>':''),()=>tutoriel(0),neuf?'primary':'');
   const l=neuf?[apprendre,jouer]:[jouer,apprendre];
-  if(commence&&s.winner===null)l.unshift(bouton('Reprendre le combat',()=>{fermer();render()},'primary'));
+  if(commence&&s.winner===null&&(!Distance.actif()||Distance.enCombat()))l.unshift(bouton('Reprendre le combat',()=>{fermer();render()},'primary'),...(peutAbandonner()?[bouton('Abandonner le combat',()=>{fermer();render();abandonner()})]:[]));
   l.push(bouton('Regarder un combat',spectateur));
-  page('',[t,groupe('menu',...l),groupe('petits',bouton('Son',()=>Son.panel()),bouton('Donner mon avis',avis))],null,'titre');
+  page('',[t,groupe('menu',...l),groupe('petits',bouton('Son',()=>Son.panel()),bouton('Donner mon avis',avis),bouton('Exercices et essais',()=>{location.href='ACCUEIL.html'}))],null,'titre');
  }
  // L'atelier s'ouvre par-dessus l'accueil : le refermer ramène au menu. Deux équipes sont déjà tirées, tout reste modifiable.
  function spectateur(){atelier(true,4);$('autoTeams').click()}
  // Appelé par l'atelier au moment de lancer.
- function combat(){quitterTuto();commence=true;fermer()}
+ function combat(){Distance.quitter();quitterTuto();commence=true;fermer()}
  function mode_(){
   const carte=(nom,texte,n)=>bouton('<b>'+nom+'</b><span>'+texte+'</span>',()=>{choix={niveau:n,equipes:[]};equipe(0)},'carte');
   page('Contre qui joues-tu ?',[groupe('cartes',
-   carte('Ordinateur facile','Pour découvrir le jeu.',1),carte('Ordinateur normal','Il attaque, soigne et protège.',2),carte('Ordinateur difficile','Il prépare ses coups et lit la marée.',3),carte('Un ami','À deux sur cet écran, chacun son tour.',0))],titre);
+   carte('Ordinateur facile','Pour découvrir le jeu.',1),carte('Ordinateur normal','Il attaque, soigne et protège.',2),carte('Ordinateur difficile','Il prépare ses coups et lit la marée.',3),carte('Un ami, même écran','À deux ici, chacun son tour.',0),
+   bouton('<b>Un ami, à distance</b><span>Chacun chez soi, avec un lien ou un code.</span>',()=>Distance.accueil(),'carte'))],titre);
  }
  // Cinq trios prêts : les 15 classes sont toutes jouables sans passer par l'atelier.
  const trios=()=>[['Simple et solide. Idéal pour débuter.',ready()[1]],['Beaucoup de dégâts, mais fragile.',ready()[0]],['Un mur, des sauts et de la chance.',specialTeam(0)],['Attirer, empoisonner, soutenir.',specialTeam(1)],['Frapper fort, de près comme de loin.',specialTeam(2)]];
  function equipe(camp){
-  const suite=e=>{choix.equipes[camp]=structuredClone(e);if(choix.niveau===0&&!camp)equipe(1);else{if(choix.niveau)choix.equipes[1]=autoParty();arene()}};
+  const suite=e=>{if(choix.distance){Distance.choisi(e);return}choix.equipes[camp]=structuredClone(e);if(choix.niveau===0&&!camp)equipe(1);else{if(choix.niveau)choix.equipes[1]=autoParty();arene()}};
   const l=trios().map(([texte,e])=>bouton('<i>'+e.map(h=>face({role:h.role,team:camp},50)).join('')+'</i><b>'+e.map(h=>roles[h.role].name).join(' · ')+'</b><span>'+texte+'</span>',()=>suite(e),'carte'));
   l.push(bouton('<b>Surprise</b><span>Trois héros tirés au hasard, déjà équipés.</span>',()=>suite(autoParty()),'carte'));
-  l.push(bouton('<b>Composer moi-même</b><span>L’atelier complet : classes, objets, runes et sorts.</span>',()=>atelier(true,choix.niveau),'carte'));
-  page(choix.niveau?'Choisis ton équipe':camp?'L’équipe Corail':'L’équipe Turquoise',[groupe('cartes larges',...l)],()=>camp?equipe(0):mode_());
+  l.push(bouton('<b>Composer moi-même</b><span>L’atelier complet : classes, objets, runes et sorts.</span>',()=>atelier(!choix.distance,choix.niveau),'carte'));
+  page(choix.niveau||choix.distance?'Choisis ton équipe':camp?'L’équipe Corail':'L’équipe Turquoise',[groupe('cartes larges',...l)],()=>choix.distance?Distance.accueil():camp?equipe(0):mode_());
  }
  function arene(){
   const infos=[['dos-decor.jpg','Des canaux à traverser et des dalles hautes.'],['glace-decor.jpg','Des chenaux glacés et des hauteurs à prendre.'],['faille-decor.jpg','Une crête à tenir entre les coulées de lave.']];
-  page('Où vous battez-vous ?',[groupe('cartes lieux',...infos.map(([img,texte],i)=>bouton('<img src="'+img+'" alt=""><b>'+maps[i].name[0].toUpperCase()+maps[i].name.slice(1)+'</b><span>'+texte+'</span>',()=>{choix.carte=i;lancer(choix)},'carte')))],()=>equipe(choix.niveau?0:1));
+  page('Où vous battez-vous ?',[groupe('cartes lieux',...infos.map(([img,texte],i)=>bouton('<img src="'+img+'" alt=""><b>'+maps[i].name[0].toUpperCase()+maps[i].name.slice(1)+'</b><span>'+texte+'</span>',()=>{choix.carte=i;if(choix.distance){Distance.lieu(i);equipe(0)}else lancer(choix)},'carte')))],()=>choix.distance?Distance.accueil():equipe(choix.niveau?0:1));
  }
- function lancer({niveau,equipes,carte}){
+ // À distance, celui qui crée le combat choisit aussi le lieu.
+ function areneDistante(){choix={niveau:0,equipes:[],distance:true};arene()}
+ function equipeDistante(){choix={niveau:0,equipes:[],distance:true};equipe(1)}
+ function lancer({niveau,equipes,carte,cle,premier,distance}){
+  if(!distance)Distance.quitter();
   quitterTuto();clearTimeout(timer);paused=false;replay=null;planned=null;
-  level=niveau;commence=true;fermer();Son.start(true);Pose.commencer({carte,equipes});
+  level=niveau;commence=true;fermer();Son.start(true);Pose.commencer({carte,equipes,cle,premier});
  }
  // Fin de partie : revanche, accueil ou avis, sans repasser par l'atelier.
  function fin(){
   const ligne=$('modal').querySelector('.row:last-child'),carte=s.map,niveau=level,equipes=parties;
+  if(Distance.enCombat()){Distance.fin(ligne);return}
   $('new').onclick=()=>{$('modal').close();mode_()};
   if(!replay)ligne.prepend(bouton('Revanche',()=>{$('modal').close();lancer({niveau,equipes,carte})}));
   ligne.append(bouton('Accueil',()=>{$('modal').close();titre()}),bouton('Donner mon avis',avis));
@@ -98,6 +104,7 @@ const Accueil=(()=>{
    bravo:()=>'Une équipe gagne quand les trois héros d’en face sont K.-O. Avant un vrai combat, tu choisiras où placer tes héros. De petits conseils t’expliqueront le reste.'}
  ];
  function tutoriel(n){
+  Distance.quitter();
   Pose.annuler();
   clearTimeout(timer);replay=null;planned=null;paused=false;level=0;commence=false;etape=n;bravo=false;
   ETAPES[n].prepare();Reparties.reset(s);Aide.fermer();if(ouvert())fermer();fond.classList.add('tuto');mode='move';Son.start(n===0);render();
@@ -154,7 +161,7 @@ const Accueil=(()=>{
  function details(){
   const l=['Version : '+VERSION,'Écran : '+innerWidth+' × '+innerHeight+(matchMedia('(pointer:coarse)').matches?', tactile':', souris')];
   if(commence||enTuto()){
-   l.push(enTuto()?'Tutoriel, étape '+(etape+1):'Mode : '+difficulties[level],'Carte : '+maps[s.map].name+', '+(Pose.actif()?Pose.etat():'manche '+s.round)+(s.winner===null?'':s.winner===2?', match nul':', victoire '+teams[s.winner]));
+   l.push(enTuto()?'Tutoriel, étape '+(etape+1):'Mode : '+(Distance.enCombat()?'À distance, '+teams[Distance.camp()]:difficulties[level]),'Carte : '+maps[s.map].name+', '+(Pose.actif()?Pose.etat():'manche '+s.round)+(s.winner===null?'':s.winner===2?', match nul':', victoire '+teams[s.winner]+(s.abandon===undefined?'':' par abandon')));
    for(const t of [0,1])l.push(teams[t]+' : '+s.units.slice(0,s.count).filter(u=>u.team===t&&(u.hp||!enTuto()&&!Pose.actif())).map(u=>Combat.unitName(u)+' '+u.hp+' PV').join(', '));
    if(actions.length&&partie===s)l.push('Dernières actions :',...actions.map(a=>'- '+a));
   }
@@ -187,6 +194,7 @@ const Accueil=(()=>{
  // Les liens directs (arène, bots, exercices, réglages) continuent d'ouvrir le combat tout de suite.
  const lien=new URLSearchParams(location.search);
  if(['arene','demo','bots','bonus','choc','pm','relief'].some(k=>lien.has(k))){commence=true;if((lien.has('arene')||lien.has('bots'))&&!lien.has('demo'))Pose.commencer({carte:s.map,equipes:parties});else render()}else titre();
+ if(lien.has('rejoindre'))Distance.rejoindre(lien.get('rejoindre'));
  }
- return {demarre,combat,ouvert,refuse,apres,suit,fin,noter,titre,tutoriel,avis,details,enTuto,lancer};
+ return {demarre,page,bouton,groupe,version:VERSION,areneDistante,equipeDistante,oublier:()=>{commence=false},combat,ouvert,refuse,apres,suit,fin,noter,titre,tutoriel,avis,details,enTuto,lancer};
 })();

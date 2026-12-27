@@ -1,7 +1,7 @@
 "use strict";
 const Combat=(()=>{
  // Réglages d'essai : relief=false redonne la V27 à plat, mp règle les PM de base.
- const options=Object.assign({relief:true,mp:3,bonus:'A',step:false,agile:true,hisser:true},globalThis.reglages);
+ const options=Object.assign({relief:true,mp:3,bonus:'A',step:false,agile:true,hisser:true,familiers:true},globalThis.reglages);
  // Règles des hauteurs : montée, dégâts et portée d'en haut, dégâts de chute par niveau.
  const highland={climb:1,power:options.bonus==='B'?0:2,range:['B','C'].includes(options.bonus)?1:0,fall:6};
  // Règles gardées : agile = Assassin, Bastion et Berserker montent pour 1 PM. hisser = le Grappin tire d'un niveau vers le haut par case.
@@ -50,13 +50,15 @@ const Combat=(()=>{
  const beasts={
   1:{name:'Feu follet',hp:18,mp:3,range:4,damage:7,cd:1,attack:'Flammèche'},
   6:{name:'Loup',hp:28,mp:4,range:1,damage:11,cd:2,attack:'Morsure'},
-  7:{name:'Golem',hp:45,mp:2,range:1,damage:7,cd:3,attack:'Poing de pierre'}
+  7:{name:'Golem',hp:45,mp:2,range:1,damage:7,cd:3,lourd:true,attack:'Poing de pierre'}
  };
  roles[5].skills.push(['Loup',4,1,3,0,0,'summon'],['Golem',5,1,4,0,0,'summon']);
  const orders=['Attaquer','Protéger','Suivre'];
  const summons=(s,id)=>s.units.filter(t=>t.role===6&&t.owner===id&&t.hp);
  const hasSummon=k=>[1,6,7].some(i=>spells(k)[i]);
  const species=u=>beasts[u.kind||1];
+ // Le Loup et le Feu follet se déplacent comme un héros ; le Golem est trop lourd. familiers=false redonne la V32.
+ const mobile=u=>u.role!==6||options.familiers&&!species(u).lourd;
  const unitName=u=>u.role===6?species(u).name:roles[u.role].name;
  function command(s,id,order){
   const pet=s.units[id];
@@ -359,7 +361,7 @@ const Combat=(()=>{
   }
   const heal=h.attack?Math.min(maxHp(u)-u.hp,Math.floor(-h.delta*rate/100)):0;
   let dest=p;
-  if(push&&v.hp+h.delta>0&&v.role!==6&&!v.anchor){
+  if(push&&v.hp+h.delta>0&&mobile(v)&&!v.anchor){
    const dx=x(p)-x(u.p),dy=y(p)-y(u.p),horizontal=Math.abs(dx)>=Math.abs(dy);
    const steps=Math.abs(push)+(push>0&&u.items.includes(13)?1:0);
    for(let i=0;i<steps;i++){
@@ -397,7 +399,7 @@ const Combat=(()=>{
     }
    }
   }
-  if(synergies.pass&&!u.linked&&push&&dest!==p&&v.hp+h.delta+(h.trapDelta||0)>0){
+  if(synergies.pass&&!u.linked&&push&&dest!==p&&v.role!==6&&v.hp+h.delta+(h.trapDelta||0)>0){
    const ally=partner(s,u,dest,true);
    if(ally)h.combo={type:'pass',ally:ally.id,amount:synergies.pass};
   }
@@ -585,5 +587,5 @@ const Combat=(()=>{
   if(s.winner===null&&!active(s).hp)advance(s);
   return true;
  }
- return {options,highland,climb,height,reach,field,rescueTarget,tideAt,beasts,orders,unitName,command,summons,species,hasSummon,cooldown,tackle,drift,driftInfo,sheltered,dist,duel,validKit,slots,allowed,blank,limit,fees,gear,elements,empty,price,budget,stats,maxHp,skill,start,roles,maps,walls,x,y,at,active,flow,paths,visible,preview,play};
+ return {options,highland,climb,height,reach,field,rescueTarget,tideAt,beasts,orders,unitName,command,summons,species,mobile,hasSummon,cooldown,tackle,drift,driftInfo,sheltered,dist,duel,validKit,slots,allowed,blank,limit,fees,gear,elements,empty,price,budget,stats,maxHp,skill,start,roles,maps,walls,x,y,at,active,flow,paths,visible,preview,play};
 })();
