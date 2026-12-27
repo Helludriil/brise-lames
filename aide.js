@@ -159,7 +159,7 @@ const Aide=(()=>{
  function fermer(){ouvert=null;const c=document.getElementById('conseil');if(c)c.hidden=true}
  // Choisit l'endroit qui cache le moins de héros : sous la manche, à côté d'elle, ou sous la marée.
  function placer(c){
-  c.removeAttribute('style');if(innerWidth<=710)return;
+  c.removeAttribute('style');if(innerWidth<=710||innerHeight<=540||vertical.matches)return;
   const mer=c.parentNode.getBoundingClientRect(),q=document.getElementById('round').getBoundingClientRect(),t=document.getElementById('tide').getBoundingClientRect(),w=c.offsetWidth;
   const places=[[q.left-mer.left,q.bottom-mer.top+8],[q.right-mer.left+8,10],[t.right-mer.left-w,t.bottom-mer.top+8],[t.left-mer.left-w-8,10]];
   const heros=[...document.querySelectorAll('#arena .fighter,#arena [id^="tag"]')].map(e=>e.getBoundingClientRect());

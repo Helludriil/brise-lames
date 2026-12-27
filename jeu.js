@@ -2,7 +2,13 @@
 const $=id=>document.getElementById(id),{roles,maps,start,x,y,at,active,flow,paths,preview,play}=Combat;
 const colors=['#2ce6d0','#ff705a'],teams=['Turquoise','Corail'];
 const vertical=matchMedia('(max-aspect-ratio: 4/5)');
-let depth=vertical.matches?1.55:1;
+// Téléphone debout : la même image que couché, à peine plus haute, assez large pour garder la taverne.
+const ETIRE=1.3,LARGEUR=1300;
+let depth=vertical.matches?ETIRE:1;
+function cadrer(a,w,h){
+ const repos=document.querySelector('main').classList.contains('repos'),k=repos?Math.max(w/1102,h*.8/(722*ETIRE)):w/LARGEUR,v=k*ETIRE,haut=h-722*v;
+ Object.assign(a,{position:'absolute',margin:'0',width:1102*k+'px',height:685*v+'px',left:w/2-551*k+'px',top:haut+127*v+'px'});
+}
 // Hauteur d'une marche à l'écran, avant l'étirement du mode vertical.
 const marche=21;
 const xy=p=>[(x(p)-y(p))*59,((x(p)+y(p)-8)*30-Combat.height(s,p)*marche)*depth-4];
@@ -288,8 +294,8 @@ function castExpression(u,name,animate){
  syncExpression();
 }
 function board(){
- depth=vertical.matches?1.55:1;
- $('arena').setAttribute('viewBox',depth===1?'-551 -354 1102 685':'-551 -518 1102 1024');
+ const avant=depth;depth=vertical.matches?ETIRE:1;if(avant!==depth)$('arena').innerHTML='';
+ $('arena').setAttribute('viewBox','-551 '+-354*depth+' 1102 '+685*depth);
  const a=active(s),r=routes.get(hover),target=typeof mode==='number'&&hover>=0?preview(s,mode,hover):null;
  let base='',units='',tags='',hits='',msg=tip;
  // Un héros placé devant le héros actif ou visé devient translucide.

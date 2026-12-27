@@ -206,3 +206,73 @@ main.tuto .medal.dead,main.tuto #difficulty,main.tuto #setup,main.tuto #reset{di
 .medal.vide{display:grid;place-items:center;opacity:.75;color:#fff4db;font:bold 17px Georgia}.medal.vide.selected{opacity:1}
 main.pose #actions button svg{display:block;margin:auto}
 @media(max-width:710px){main.pose #actions button svg{width:34px;height:34px}main.pose #end{font-size:14px!important}}
+
+/* Téléphone debout : la carte entière en haut, les commandes en grand dessous. */
+@media(max-aspect-ratio:4/5){
+ main:not(.repos){min-height:0;grid-template-rows:62px min(calc(46px + 72.2vw),calc(100dvh - 250px)) minmax(0,1fr)}
+ main.repos{min-height:0}
+ main:not(.repos)>footer,main.watching:not(.repos)>footer{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;gap:8px 6px;padding:44px 10px 10px;align-items:start}
+ main:not(.repos) #sea{z-index:2}
+ #sea #hint{top:calc(100% + 6px);bottom:auto;z-index:2}
+ footer #actions#actions{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,92px);gap:6px;height:100%;width:100%;max-width:none}
+ #actions#actions.manySpells{grid-template-columns:repeat(4,minmax(0,1fr))}
+ footer #actions#actions button{width:100%;height:100%;min-height:0;font-size:14px;display:grid;align-content:center;justify-items:center;padding:4px;overflow:hidden}
+ #actions#actions button svg{position:static}
+ #sea :is(#conseil,#tuto){top:4px}
+ #actions#actions button span,#actions#actions button:not(.on) span{font-size:12px}
+ main.watching #stream{grid-area:2/1/3/3;width:100%}
+ #stream button{min-height:42px!important;min-width:52px}
+ footer::after{content:'Tourne ton téléphone pour voir la carte en grand.';grid-area:3/1/4/3;text-align:center;font-size:12px;color:#b9d3da}
+}
+/* sept actions */
+@media(max-aspect-ratio:4/5){#actions#actions:has(>:nth-child(7)) .talent{display:none}}
+@media(max-aspect-ratio:4/5) and (max-height:640px){
+ footer::after{display:none}
+ #sea :is(#conseil,#tuto){top:-52px}
+ main:not(.repos){grid-template-rows:56px min(calc(46px + 72.2vw),calc(100dvh - 285px)) minmax(0,1fr)}
+ main:not(.repos)>footer,main.watching:not(.repos)>footer{padding:40px 8px 6px;row-gap:5px}
+ footer #actions#actions,#actions#actions.manySpells{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ footer #actions#actions button{font-size:11.5px;padding:2px}#actions#actions button span,#actions#actions button:not(.on) span{font-size:10px;line-height:1.05}
+ #actions#actions .talent{width:26px;height:26px}#actions#actions.packed .talent{display:none}
+ #stream button{min-height:34px!important;padding:4px 8px}
+}
+/* Téléphone couché : la carte prend tout l'écran, les commandes se rangent dans les coins libres. */
+@media(max-height:540px) and (min-aspect-ratio:13/10){
+ main,main.repos{display:block;position:relative;min-height:0}
+ #sea{position:absolute;inset:0}
+ main:not(.repos)>header{position:absolute;inset:0 0 auto;height:auto;padding:6px 8px;background:none;border:0;box-shadow:none;align-items:flex-start;pointer-events:none;z-index:2}
+ header .brand,#reset{display:none}
+ header #order{position:static;transform:none;gap:3px;padding:0;pointer-events:auto}
+ header .medal,header .medal svg,#order.many .medal,#order.many .medal svg{width:34px;height:34px}
+ header .medal.selected{margin:0 4px}
+ header .row{gap:5px;pointer-events:auto}header button{padding:7px;min-width:38px;height:38px}
+ #sea #round,#sea #tide{top:50px;padding:3px 8px}#sea #round{left:8px}#sea #tide{right:8px}#round b,#tide b{font-size:15px}#round small{display:none}
+ #sea #hint,#sea:not(.plat) #hint{top:6px;bottom:auto;left:calc(50% + 50px);right:auto;transform:translateX(-50%);max-width:calc(100% - 385px);font-size:12px;padding:5px 12px;z-index:2}
+ main:not(.repos)>footer,main.watching:not(.repos)>footer{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;padding:6px 8px;background:none;border:0;box-shadow:none;pointer-events:none;z-index:2}
+ #portrait{display:none}
+ #sea #banter{left:148px;right:auto;top:auto;bottom:6px;transform:none;width:auto;max-width:min(300px,calc(100% - 400px))}
+ footer #card{width:auto;max-width:132px;padding:6px 8px;border:1px solid #da9d46;border-radius:10px;background:#04182ad9;pointer-events:none}#card button{pointer-events:auto}#card p{white-space:normal}#card #wear:not(:has(#orders)){display:none}
+ footer #actions#actions{display:grid;grid-template:repeat(3,56px)/none;grid-auto-flow:column;grid-auto-columns:62px;gap:4px;margin-left:auto;margin-right:0;width:auto;max-width:none;flex:none;pointer-events:none}
+ main:not(.repos)>footer #actions#actions:has(>:nth-child(7)){grid-template-rows:repeat(4,42px)}main:not(.repos)>footer #actions#actions:has(>:nth-child(9)){grid-template-rows:repeat(5,33px)}#actions#actions:has(>:nth-child(7)) .talent{display:none}
+ #actions#actions button{pointer-events:auto}
+ footer #actions#actions button{width:100%;height:100%;min-height:0;padding:2px;font-size:10.5px;line-height:1.05;overflow:hidden;display:grid;align-content:center;justify-items:center}
+ #actions#actions button svg{position:static}
+ #sea :is(#conseil,#tuto){left:8px;top:48px;width:205px;font-size:12px;line-height:1.25;padding:6px 9px;transform:none}:is(#conseil,#tuto) b{font-size:15px}:is(#conseil,#tuto) p{margin:2px 0 4px}:is(#conseil,#tuto) button{padding:3px 6px;font-size:12px}
+ #card small{letter-spacing:0;white-space:nowrap;display:block}
+ #actions#actions button span,#actions#actions button:not(.on) span{font-size:9.5px;line-height:1.05}#actions#actions .talent{width:22px;height:22px}#actions#actions svg{width:20px;height:20px}
+ #actions#actions kbd{display:none}
+ footer #end,footer #end:not(:disabled){position:absolute;right:14px;bottom:186px;padding:8px 12px;font-size:13px!important;pointer-events:auto}
+ main.watching #stream{width:196px;margin:0;gap:4px;padding:6px;border-radius:10px;background:#04182ad9;pointer-events:auto}
+ #stream #score{font-size:11px;margin:0;line-height:1.25}#stream button{font-size:12px;padding:5px;min-height:34px;min-width:0}#stream #pause{min-width:70px}#stream #rates{gap:4px}#stream #rates button{min-width:40px}
+ #accueil{gap:9px;padding:10px 14px}#accueil h1{font-size:40px}#accueil .enseigne p{font-size:14px;margin-top:4px}
+ #accueil .menu{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));width:min(640px,100%)}#accueil .menu button{font-size:16px;padding:9px 12px}
+ dialog{padding:14px 18px;max-height:96dvh}
+}
+/* Écran couché plus trapu : une seule colonne de boutons, pour ne couvrir aucune case. */
+@media(max-height:540px) and (min-aspect-ratio:13/10) and (max-aspect-ratio:2/1){
+ main:not(.repos)>footer #actions#actions{grid-template-rows:repeat(5,40px);grid-auto-columns:60px}
+ main:not(.repos)>footer #actions#actions:has(>:nth-child(6)){grid-template-rows:repeat(6,33px)}
+ main:not(.repos)>footer #actions#actions:has(>:nth-child(7)){grid-template-rows:repeat(9,21px)}
+ #actions#actions .talent{display:none}#actions#actions button span{display:block;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#actions#actions:has(>:nth-child(7)) button span{display:none}
+ footer #end,footer #end:not(:disabled){bottom:224px;right:8px}
+}

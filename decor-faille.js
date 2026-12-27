@@ -149,8 +149,9 @@ void main(){
 
  // Le plateau du jeu se pose exactement sur celui de l'image, quelle que soit la fenêtre.
  function caler(w,h){
-  const large=w/h>1.45,cle=large?w+'x'+h:'',a=arene.style;if(cle===cale&&(!large||a.position))return;cale=cle;
+  const debout=vertical.matches&&w>1,large=debout||w/h>1.45,cle=large?w+'x'+h+debout:'',a=arene.style;if(cle===cale&&(!large||a.position))return;cale=cle;
   if(!large){for(const n of ['position','left','top','width','height','margin'])a[n]='';return}
+  if(debout){cadrer(a,w,h);return}
   let k=h/H,rogne=0;const demi=w/2/k;if(demi>850){rogne=Math.min(45,H*(1-850/demi));k=h/(H-rogne)}
   Object.assign(a,{position:'absolute',margin:'0',width:1102*k+'px',height:685*k+'px',left:w/2-551*k+'px',top:(127-rogne)*k+'px'});
  }
