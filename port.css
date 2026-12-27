@@ -276,3 +276,5 @@ main.pose #actions button svg{display:block;margin:auto}
  #actions#actions .talent{display:none}#actions#actions button span{display:block;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#actions#actions:has(>:nth-child(7)) button span{display:none}
  footer #end,footer #end:not(:disabled){bottom:224px;right:8px}
 }
+/* regard : sorts masqués */
+main.watching #actions#actions#actions,main.watching #end#end#end{display:none}
