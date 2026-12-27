@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Brise-Lames · Exercices et essais</title>
+<style>
+*{box-sizing:border-box}body{background:#0d2025;color:#f5ebd7;font:17px/1.5 "Segoe UI",sans-serif;margin:0}header{background:linear-gradient(90deg,#0b161bf2,#0b161ba1 49%,#0b161b35),url(bernard.png) center 52%/cover;border-bottom:3px solid #a87b41}main,header div{width:min(1100px,91%);margin:auto}header div{padding:60px 0 52px}header p{max-width:520px;font-size:19px;text-shadow:0 2px 6px black}h1,h2,h3{font:normal 36px/1.1 Georgia,serif;color:#ffdf9a;margin:15px 0}h1{font-size:clamp(54px,8vw,95px);color:#fff3d4;letter-spacing:-.05em}h3{font-size:25px}small{color:#7fe0cf;letter-spacing:2px;font:bold 13px "Segoe UI",sans-serif}a{color:#ffdc94}a.btn{display:inline-block;background:#ffcd77;border-radius:6px;color:#192725;font-weight:700;text-decoration:none;padding:12px 19px;margin:6px 6px 6px 0}a.btn:hover{background:#ffe5ac}a.alt{color:#fff4d7;background:#1a4546;border:1px solid #6ab1a1}a.alt:hover{background:#20605b}section{padding:30px 0;border-bottom:1px solid #51706b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}.box{display:block;color:#ffefcf;padding:22px;border-radius:9px;border:1px solid #50706c;background:#142e33;text-decoration:none}.box:hover{border-color:#e6bc7e;background:#204043}.box b{color:#7fe0cf}p{max-width:78ch}strong{color:#ffda8b}table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:10px;text-align:left;border-bottom:1px solid #38585b}th{color:#7fe0cf}textarea{width:100%;min-height:120px;padding:14px;background:#fcf4df;color:#163738;font:inherit;border-radius:8px}footer{padding:24px 0 60px}button{padding:10px;cursor:pointer}article{overflow:auto}
+</style>
+<header><div><small>EXERCICES ET ESSAIS</small><h1>Brise-Lames</h1><p>Bienvenue à Port-à-Faux, la ville bâtie sur la coquille de Bernard. Les guildes se battent pour décider de sa destination. Bernard fait ce qu’il veut.</p>
+<a class="btn" href="index.html">← Retour au menu du jeu</a><a class="btn alt" href="index.html?demo=chute">Essayer une chute</a><a class="btn alt" href="#variantes">Changer les règles</a></div></header>
+<main>
+<section id="paysages"><small>PORT-À-FAUX　 /　 TROIS ARÈNES</small><h2>Où débarquer ?</h2>
+<p>Les grandes surfaces plates sont praticables. Les tonneaux et les bornes de basalte bloquent le passage. Tu peux masquer les chiffres sous le compteur de manches.</p>
+<div class="grid">
+<a class="box" href="index.html?arene=gue"><img style="width:100%;border-radius:8px;display:block" src="dos-decor.jpg" alt=""><h3>Le gué des runes</h3>Traverse les canaux et grimpe sur les dalles hautes, face à la taverne.</a>
+<a class="box" href="index.html?arene=givre"><img style="width:100%;border-radius:8px;display:block" src="glace-decor.jpg" alt=""><h3>Les îles de givre</h3>Prends les dalles hautes au-dessus des chenaux glacés.</a>
+<a class="box" href="index.html?arene=faille"><img style="width:100%;border-radius:8px;display:block" src="faille-decor.jpg" alt=""><h3>La faille ardente</h3>Tiens la crête entre les coulées de lave.</a>
+</div>
+<p>Regarder deux équipes de bots : <a class="btn alt" href="index.html?arene=gue&amp;bots=1">Le gué</a><a class="btn alt" href="index.html?arene=givre&amp;bots=1">Les îles</a><a class="btn alt" href="index.html?arene=faille&amp;bots=1">La faille</a></p></section>
+<section id="variantes"><small>RÈGLES D’ESSAI　 /　 3 PM DE BASE</small><h2>Prendre le sommet ou garder ses distances ?</h2>
+<p>Avancer ou descendre coûte 1 PM. Monter d’un niveau en coûte 2, ou 1 seul pour l’Assassin, le Bastion et le Berserker. Le Grappin du Corsaire peut tirer un ennemi une marche plus haut. Pour atteindre le niveau 2 à pied depuis le bas, passe par une case de niveau 1. Les bonds et les téléportations peuvent franchir la falaise.</p>
+<p>Un héros poussé ou attiré vers le bas perd 6 PV par niveau. Le bouclier absorbe la chute. Amarre-toi pour résister au déplacement. Une marche bloque la poussée sans dégâts.</p>
+<p>Choisis le bonus accordé aux héros et aux créatures qui attaquent depuis une case plus haute. Le bonus de portée concerne les attaques à distance. Le chiffre de hauteur ne multiplie aucun bonus.</p>
+<a class="btn" href="index.html?bonus=A">A · +2 dégâts</a>
+<a class="btn alt" href="index.html?bonus=B">B · +1 PO</a>
+<a class="btn alt" href="index.html?bonus=C">C · +2 dégâts et +1 PO</a>
+<p>Pour comparer un seul changement à la variante A, essaie aussi les options suivantes.</p>
+<a class="btn alt" href="index.html?choc=1">A · Choc de 4 contre une marche</a>
+<a class="btn alt" href="index.html?pm=4">A · 4 PM</a>
+<a class="btn alt" href="index.html?relief=0">Terrain plat · 3 PM</a>
+</section>
+<section><small>V27　 /　 LABORATOIRE</small><h2>Tout miser sur le Mage ?</h2>
+<p>Deux trios identiques, deux façons de dépenser 6 000 pièces. Le Mage turquoise en reçoit 4 050, son rival corail 2 050. Compare-les face aux mêmes adversaires, avec la même IA et une revanche à chaque fois.</p>
+<a class="btn" href="index.html?demo=comparaison">Ouvrir le comparateur →</a></section><section id="synergies"><small>V25　 /　 ÉCOLE DES QUAIS</small><h2>Trois coups à jouer en équipe</h2>
+<p>« Le travail d’équipe, c’est quand le collègue est exactement là où je lance le type. »</p>
+<p>Choisis un exercice. Une étoile dorée indique le bonus avant de lancer ton sort. Chaque héros peut déclencher une synergie par tour. Toutes les compositions restent libres.</p>
+<div class="grid">
+<a class="box" href="index.html?demo=tir"><small>01　 /　 ARCHER + CHEVALIER</small><h3>Tir croisé</h3>Un allié au contact ouvre une fenêtre de tir. Vise à trois cases ou plus avec une attaque individuelle sans déplacement de la cible.<p><b>▶ Essayer le tir à +3</b></p></a>
+<a class="box" href="index.html?demo=passe"><small>02　 /　 ARCHER + CHEVALIER</small><h3>Passe décisive</h3>Envoie le Mage au contact du Chevalier. Passe deux tours puis utilise Estoc pour profiter de la passe.<p><b>▶ Préparer le coup à +4</b></p></a>
+<a class="box" href="index.html?demo=soin"><small>03　 /　 BASTION + DRUIDE</small><h3>Raccommodage</h3>Pose un bouclier avant de faire intervenir le Druide. Le soin gagne jusqu’à 5 PV sans consommer le bouclier.<p><b>▶ Enchaîner Égide et Floraison</b></p></a>
+</div></section><section><small>ENTRAÎNEMENT　 /　 LA RELÈVE</small>
+<h2>Un Mage à la mer !</h2>
+<p>« Je ne me noie pas. J’étudie la marée de très près. »</p>
+<p>Les héros ont 44 PV de plus. Si un coéquipier tombe à mi-vie ou moins, place-toi à côté de lui et clique sur <strong>Amarrer</strong>. Pour 1 PA, tu résistes au courant et aux poussées. Ton allié reçoit un bouclier de 12 points, sauf si le sien est déjà supérieur, et gagne 1 PA à son prochain tour.</p>
+<p>Chaque héros ne peut recevoir la Relève qu’une fois. Le badge <strong>SOS</strong> désigne le bénéficiaire. Si deux alliés sont à portée, celui qui a le moins de PV passe en premier.</p>
+<a class="btn" href="index.html?demo=releve">Essayer le combo à 7 PA →</a></section><section><small>SPECTATEUR　 /　 3 REPLAYS V27</small><h2>Six objets pour un seul Archer ?</h2>
+<p>Mêmes trois classes, mêmes sorts et 6 000 pièces par camp. Une équipe mise sur son Archer, l’autre répartit ses objets. Regarde le duel le plus serré de chaque série. Espace met en pause et la flèche droite avance d’une action.</p>
+<div class="grid">
+<a class="box" href="index.html?demo=0"><small>01　 /　 REPLAY</small><h3>Le gué des runes</h3>Le trio concentré gagne 64 duels sur 100.<p><b>▶ Regarder le duel</b></p></a>
+<a class="box" href="index.html?demo=1"><small>02　 /　 REPLAY</small><h3>Les îles de givre</h3>Le trio concentré gagne 38 duels sur 100.<p><b>▶ Regarder le duel</b></p></a>
+<a class="box" href="index.html?demo=2"><small>03　 /　 REPLAY</small><h3>La faille ardente</h3>Le trio concentré gagne 50 duels sur 100.<p><b>▶ Regarder le duel</b></p></a></div></section>
+<section><small>ATELIER　 /　 NOUVEAUTÉS</small><h2>Trois façons de changer un tour</h2>
+<p><strong>Marée annoncée.</strong> En haut à droite, lis le courant de cette manche puis celui de la suivante. En période calme, personne ne dérive. Les deux canaux gardent des sens opposés quand le courant reprend.</p>
+<p><strong>Équipement.</strong> Chaque nouveauté coûte 400 pièces. L’Anneau du ressac pousse une case plus loin. Les Bottes d’écume permettent de refuser le courant gratuitement. L’Amulette du guetteur ajoute 4 dégâts directs sur la marque d’un coéquipier.</p>
+<p><strong>Préparation.</strong> Dans Nouveau match, charge un duel équilibré, sélectionne un héros et change son ordre avec Avancer ou Reculer. Coche Placement alterné pour choisir parmi huit cases par camp. L’IA place ses héros à son tour.</p>
+<p><strong>Défi à deux.</strong> Dans <a href="index.html?demo=combo">l’exercice de combo</a>, l’Archer marque l’Alchimiste puis termine son tour. Passe le tour de l’Alchimiste. Utilise le Grappin du Corsaire pour profiter du bonus et rapprocher la cible de l’Assassin. Recommence avec Antidote pour effacer la marque ou Amarrer pour bloquer l’attirance. Le Grappin consomme lui-même la marque. Les positions de cet exercice sont préparées spécialement.</p></section>
+
+
+<footer><a href="index.html">Ouvrir le jeu</a></footer></main></html>
