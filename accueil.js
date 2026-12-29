@@ -121,6 +121,12 @@ const Accueil=(()=>{
  function quitterTuto(){if(!enTuto())return;etape=-1;bravo=false;fond.classList.remove('tuto');$('tuto').hidden=true}
  function finTuto(){
   persist(CLE,['fait']);quitterTuto();
+  if(api.retourVille){
+   page('Bien joué !',[groupe('menu',
+    bouton('Chasse aux gobelins<small>Libère les neuf quartiers de la ville.</small>',()=>{location.href='index.html#ville'},'primary'),
+    bouton('Mon premier duel<small>Contre l’ordinateur facile, au Gué.</small>',()=>lancer({niveau:1,equipes:[ready()[1],autoParty()],carte:0})),
+    bouton('Menu principal',titre))],null,'titre');return;
+  }
   page('Bien joué !',[groupe('menu',
    bouton('Mon premier combat<small>Contre l’ordinateur facile, au Gué.</small>',()=>lancer({niveau:1,equipes:[ready()[1],autoParty()],carte:0}),'primary'),
    bouton('Choisir mon combat',mode_),bouton('Retour à l’accueil',titre))],null,'titre');

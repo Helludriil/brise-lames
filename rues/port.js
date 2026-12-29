@@ -1740,7 +1740,7 @@ async function voyage(q){
 function ouvrirPanneau(aide=false){
  if(etatRue!=='rue')return
  fenetreRue=true;interrompreClavier()
- rue('Masque').hidden=false;rue('Titre').textContent=aide?'En route':'Les neuf quartiers'
+ rue('Masque').hidden=false;rue('Titre').textContent=aide?'Chasse aux gobelins':'Les neuf quartiers'
  rue('Liste').hidden=aide;rue('Instructions').hidden=!aide
  if(aide)return
  const l=rue('Liste');l.replaceChildren()
@@ -1974,7 +1974,7 @@ function menuRacine(){
 }
 function menuSolo(){
  const n=refuges.size,l=[
-  {nom:n&&n<9?'Continuer':'Se promener',detail:n===9?'Tous les quartiers sont libres':n?n+(n>1?' quartiers libérés':' quartier libéré')+' sur 9':'La ville et ses bandes de gobelins',dessin:'ville',faire:partirEnVille,or:true},
+  {nom:n&&n<9?'Continuer':'Chasse aux gobelins',detail:n===9?'Tous les quartiers sont libres':n?n+(n>1?' quartiers libérés':' quartier libéré')+' sur 9':'Libère les neuf quartiers de la ville',dessin:'ville',faire:partirEnVille,or:true},
   {nom:'Duel',detail:'Contre l’ordinateur, trois cartes',dessin:'duel',faire:()=>versDuel('solo')},
   {nom:'Apprendre à jouer',detail:'Quelques minutes, pas à pas',dessin:'livre',faire:()=>versDuel('tuto')}]
  if(n)l.push({nom:'Recommencer',detail:'Les gobelins reviennent partout',dessin:'refaire',faire(b){
@@ -2016,6 +2016,8 @@ function partirEnVille(){
  menuPort.hidden=true;etatRue='rue';jalons.visible=true;rue('HUD').hidden=false
  viserRue(0,true);constaterRisque();mettreLieu(quartierRue)
  toileRue.focus({preventScroll:true})
+ // La premiere fois, le but et les touches s'affichent une fois la camera descendue.
+ if(!lireCle('brise-lames.v36.aide'))setTimeout(()=>{if(etatRue!=='rue'||fenetreRue)return;garderCle('brise-lames.v36.aide','vue');ouvrirPanneau(true)},1800)
 }
 function jouerFilm(suite,mode='jeu'){
  filmSuite=suite;filmOuvert=true;menuPort.hidden=true;Son.finish()
@@ -2033,9 +2035,15 @@ addEventListener('message',e=>{
 function accueillir(){
  if(accueilli)return
  accueilli=true;ouvrirMenu()
- const c=rue('Chargement'),retour=location.hash==='#menu'
- if(retour){try{history.replaceState(null,'',location.pathname)}catch{}c.hidden=true;return}
- jouerFilm(()=>{menuPort.hidden=false},'debut')
+ const c=rue('Chargement'),retour=['#menu','#ville'].includes(location.hash),enVille=location.hash==='#ville'
+ if(retour){try{history.replaceState(null,'',location.pathname)}catch{}c.hidden=true;if(enVille)partirEnVille();return}
+ // Nouveau joueur : le didacticiel suit le film. Il ne revient pas une fois fini ou quitte.
+ const neuf=!lireCle('brise-lames.tutoriel.v1')
+ jouerFilm(()=>{
+  if(!neuf){menuPort.hidden=false;return}
+  rue('Message').textContent='On prépare ta première leçon…';rue('Progres').removeAttribute('value');c.hidden=false
+  versDuel('tuto')
+ },'debut')
  filmPort.firstChild.addEventListener('load',()=>{c.hidden=true})
 }
 document.getElementById('menuEnseigne').insertAdjacentHTML('afterbegin',planche(3,false))
