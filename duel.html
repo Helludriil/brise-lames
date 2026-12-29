@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Brise-Lames · Duel</title><link rel="stylesheet" href="menu.css?v=36">
+<meta name="robots" content="noindex"><title>Brise-Lames · Duel</title><link rel="stylesheet" href="menu.css?v=361">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#081c28;color:#f6f2de;font:15px "Segoe UI",sans-serif;--gold:#ffce72;--a:#53ebd7;--b:#ff846c}
 main{height:100dvh;min-height:570px;display:grid;grid-template-rows:80px 1fr 132px;overflow:hidden}
@@ -314,7 +314,7 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 .trioScroll tr:hover{background:#285260}
 .trioScroll strong{color:#77f1da}
 .trioScroll span{color:#ffce72}
-</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=36">
+</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=361">
 <link rel="stylesheet" href="vue3d/style.css">
 <main>
 <div id="distance" role="status" hidden></div><header><div class="row brand"><svg width="44" height="48" viewBox="0 0 44 48" fill="none" stroke="#ffce72" stroke-width="3"><path d="M7 32Q12 28 12 17Q12 7 22 7T32 17Q32 26 38 32ZM17 36Q22 45 27 36M22 7V2M14 24H30M3 16L7 18M37 18L41 16"/></svg><div><h1>BRISE-LAMES</h1><select id="difficulty" aria-label="Mode de jeu et difficulté" title="Changer de mode sans recommencer"></select></div></div><nav id="order" aria-label="Ordre de jeu"></nav>
@@ -327,7 +327,7 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 <div id="rates" role="group" aria-label="Vitesse de lecture"><button data-rate="0.5">×0,5</button><button data-rate="1">×1</button><button data-rate="2">×2</button><button data-rate="4">×4</button></div>
 </div></footer>
 </main><section id="accueil" aria-label="Accueil" hidden></section><dialog id="modal"></dialog>
-<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=36"></script><script src="fiches.js?v=36"></script><script src="anime.js?v=36"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=36"></script><script src="combat.js?v=36"></script><script src="sorts.js?v=36"></script><script src="ia.js?v=36"></script><script src="reparties.js?v=36"></script><script src="labo-local.js?v=36"></script><script src="exemples.js?v=36"></script><script src="paysage.js?v=36"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=36"></script><script src="placement.js?v=36"></script><script src="pose.js?v=36"></script><script src="liaison.js?v=36"></script><script src="distance.js?v=36"></script><script src="accueil.js?v=36"></script><script src="jeu.js?v=36"></script></html>
+<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=361"></script><script src="fiches.js?v=361"></script><script src="anime.js?v=361"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=361"></script><script src="combat.js?v=361"></script><script src="sorts.js?v=361"></script><script src="ia.js?v=361"></script><script src="reparties.js?v=361"></script><script src="labo-local.js?v=361"></script><script src="exemples.js?v=361"></script><script src="paysage.js?v=361"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=361"></script><script src="placement.js?v=361"></script><script src="pose.js?v=361"></script><script src="liaison.js?v=361"></script><script src="distance.js?v=361"></script><script src="accueil.js?v=361"></script><script src="jeu.js?v=361"></script></html>
 <script>
 // V36 : la page du duel. Le meme jeu, ouvert depuis les panneaux de la ville ; tous les retours y ramenent.
 (()=>{
@@ -340,5 +340,5 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 })()
 </script>
 <script>window.PAQUETS='vue3d/persos/'</script>
-<script src="vue3d/modeles.js"></script><script src="vue3d/bernard.js"></script><script src="vue3d/sons.js"></script><script src="vue3d/code-duel.js?v=36"></script>
+<script src="vue3d/modeles.js"></script><script src="vue3d/bernard.js"></script><script src="vue3d/sons.js"></script><script src="vue3d/code-duel.js?v=361"></script>
 <script>(async()=>{const o=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=s=>new Response(new Blob([o(s)]).stream().pipeThrough(new DecompressionStream('gzip'))),u=(b,t)=>URL.createObjectURL(new Blob([b],{type:t}));try{const essaie=async(k,f)=>{try{await f()}catch(e){console.warn('Fichier abime : '+k)}};window.MODELES={};for(const k in window.M3D||{})await essaie(k,async()=>{MODELES[k]=u(await(await d(M3D[k])).arrayBuffer(),'model/gltf-binary')});window.SONS={};for(const k in window.S3D||{})await essaie(k,()=>{SONS[k]=u(o(S3D[k]),'audio/mpeg')});const m=await(await d(C3D)).json(),i={};for(const k in m)i[k]='data:text/javascript;charset=utf-8,'+encodeURIComponent(m[k]);const s=document.createElement('script');s.type='importmap';s.textContent=JSON.stringify({imports:i});document.head.append(s);const x=document.createElement('script');x.type='module';x.textContent="import 'm0-branche';";document.body.append(x);M3D=S3D=C3D=null}catch(e){console.error(e);alert('La vue 3D ne démarre pas dans ce navigateur. Essaie avec Chrome ou Edge.')}})()</script>

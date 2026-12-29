@@ -1889,7 +1889,7 @@ function choisirEquipe(){
 rue('Equipe').onclick=choisirEquipe
 
 // V36 : le menu principal, en panneaux de bois plantes devant la ville, et le film au premier lancement.
-const CLE_FILM='brise-lames.v36.film',CLE_REFUGES='brise-lames.v36.refuges'
+const CLE_REFUGES='brise-lames.v36.refuges'
 const menuPort=document.getElementById('menuPort'),filmPort=document.getElementById('filmPort')
 const lireCle=k=>{try{return localStorage.getItem(k)}catch{return null}},garderCle=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
 try{for(const q of JSON.parse(lireCle(CLE_REFUGES)||'[]'))if(Number.isInteger(q)&&q>=0&&q<9)refuges.add(q)}catch{}
@@ -2017,27 +2017,26 @@ function partirEnVille(){
  viserRue(0,true);constaterRisque();mettreLieu(quartierRue)
  toileRue.focus({preventScroll:true})
 }
-function jouerFilm(suite){
+function jouerFilm(suite,mode='jeu'){
  filmSuite=suite;filmOuvert=true;menuPort.hidden=true;Son.finish()
- const f=document.createElement('iframe');f.allow='autoplay; fullscreen';f.title='Bernard, avant la ville';f.src='film/film.html?jeu'
+ const f=document.createElement('iframe');f.allow='autoplay; fullscreen';f.title='Bernard, avant la ville';f.src='film/film.html?'+mode
  filmPort.replaceChildren(f);filmPort.hidden=false;f.onload=()=>f.focus()
 }
 addEventListener('message',e=>{
  if(!filmOuvert||e.data!=='film-fini'||e.source!==filmPort.firstChild?.contentWindow)return
- filmOuvert=false;filmPort.hidden=true;filmPort.replaceChildren();garderCle(CLE_FILM,'vu')
+ filmOuvert=false;filmPort.hidden=true;filmPort.replaceChildren()
  const f=filmSuite;filmSuite=null;lancerSon();f?.()
  if(!menuPort.hidden)menuPort.querySelector('button')?.focus({preventScroll:true})
 })
-// La barre de chargement est finie : le film la premiere fois, sinon le menu.
+// La barre de chargement est finie : le film a chaque lancement ou F5 (demande de Clement, pour l'instant).
+// Seul le retour d'un duel (#menu) va droit au menu ; l'adresse est nettoyee pour que F5 relance tout.
 function accueillir(){
  if(accueilli)return
  accueilli=true;ouvrirMenu()
- const c=rue('Chargement')
- if(location.hash==='#menu'||lireCle(CLE_FILM)){c.hidden=true;return}
- menuPort.hidden=true;rue('Progres').hidden=true;rue('Message').hidden=true
- const b=document.createElement('button');b.type='button';b.id='rueCommencer';b.textContent='Clique pour commencer'
- b.onclick=()=>{c.hidden=true;jouerFilm(()=>{menuPort.hidden=false})}
- c.append(b);b.focus()
+ const c=rue('Chargement'),retour=location.hash==='#menu'
+ if(retour){try{history.replaceState(null,'',location.pathname)}catch{}c.hidden=true;return}
+ jouerFilm(()=>{menuPort.hidden=false},'debut')
+ filmPort.firstChild.addEventListener('load',()=>{c.hidden=true})
 }
 document.getElementById('menuEnseigne').insertAdjacentHTML('afterbegin',planche(3,false))
 rue('Menu').onclick=()=>ouvrirMenu()

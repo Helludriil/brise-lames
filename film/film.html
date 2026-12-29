@@ -8,10 +8,13 @@
 button{font:600 18px "Segoe UI",sans-serif;padding:12px 24px;border:0;border-radius:9px;background:#ffc956;color:#301e0a;cursor:pointer}button:focus-visible{outline:3px solid #fff}
 #go{margin-top:22px}#boutons{position:absolute;right:18px;bottom:38px;display:flex;gap:8px}#boutons button{font-size:15px;padding:10px 15px}#pause{background:#1d3a49;color:#fff4db}
 @media(max-width:760px){#texte{padding:0 12px 44px;font-size:17px}#boutons{bottom:6px;right:8px}#boutons button{padding:6px 12px;font-size:14px}}
+#son{background:#1d3a49;color:#fff4db}#sonDepart{margin-top:16px;background:#0d2c3a;color:#fff4db;border:2px solid #ffc956;font-size:16px;padding:9px 18px}
+.depart #titre{background:radial-gradient(ellipse at 50% 42%,#206477,#092633 70%)}.depart #scene,.depart #texte{visibility:hidden}
+.depart #go{font:italic 700 24px/1.2 Georgia,serif;background:linear-gradient(#fff0a3,#ffc956 45%,#e09227);border:3px solid #2a1407;border-radius:12px;padding:14px 30px;box-shadow:0 5px 0 #6b3a10,0 10px 22px #0009}
 </style>
 <div id="scene"><canvas></canvas></div><div id="texte" aria-live="polite"></div>
-<div id="titre"><h1>Bernard, avant la ville</h1><div>Raconté par Rouille, serveur à la taverne</div><button id="go">Regarder le film</button></div>
-<div id="boutons" hidden><button id="pause">Pause</button><button id="passer">Passer</button></div>
+<div id="titre"><h1>Bernard, avant la ville</h1><div>Raconté par Rouille, serveur à la taverne</div><button id="go">Regarder le film</button><button id="sonDepart" aria-pressed="true">🔊 Son activé</button></div>
+<div id="boutons" hidden><button id="son" aria-pressed="true">🔊 Son</button><button id="pause">Pause</button><button id="passer">Passer</button></div>
 <script>
 "use strict";
 // Un plan : d durée, de et a cadres [centre x, centre y, zoom], v morceaux de voix [début, fichier], t sous-titres [début, fin, phrase], s sons [moment, nom, volume].
@@ -34,7 +37,10 @@ for(const [n,e] of [['cloche','wav'],['mouette','wav'],['fer','mp3'],['pas','mp3
 for(const p of PLANS)for(const [,f] of p.v){voix[f]=new Audio('voix/'+f+'.mp3');voix[f].preload='auto'}
 sons.mer.loop=sons.taverne.loop=true;
 const doux=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
-const dansLeJeu=location.search==='?jeu'&&parent!==window;
+const dansLeJeu=/^\?(jeu|debut)$/.test(location.search)&&parent!==window,debut=location.search==='?debut';
+// Le clic de depart se fait dans cette page : c'est lui qui autorise le navigateur a jouer le son.
+let muet=false;
+function reglerSon(m){muet=m;for(const a of [...Object.values(sons),...Object.values(voix)])a.muted=m;$('#son').textContent=m?'🔇 Muet':'🔊 Son';$('#sonDepart').textContent=m?'🔇 Son coupé':'🔊 Son activé';for(const b of ['#son','#sonDepart'])$(b).setAttribute('aria-pressed',!m)}
 let t=0,avant=0,joue=false,vu='',faits=new Set(),parle=null,fond=1;
 function montrer(){
  let n=0,q=t;while(n<PLANS.length-1&&q>=PLANS[n].d)q-=PLANS[n++].d;
@@ -52,7 +58,7 @@ function montrer(){
  const r=p.t.find(z=>q>=z[0]&&q<z[1]),cle=r?n+'/'+r[0]:'';
  if(cle!==vu){vu=cle;$('#texte').textContent=r?r[2]:''}
  if(!joue)return;
- for(const z of p.s||[]){const id=n+'/'+z[0];if(q>=z[0]&&!faits.has(id)){faits.add(id);const a=sons[z[1]].cloneNode();a.volume=z[2];a.play().catch(()=>{})}}
+ for(const z of p.s||[]){const id=n+'/'+z[0];if(q>=z[0]&&!faits.has(id)){faits.add(id);const a=sons[z[1]].cloneNode();a.volume=z[2];a.muted=muet;a.play().catch(()=>{})}}
  for(const [z,f] of p.v)if(q>=z&&!faits.has(f)){faits.add(f);parle=voix[f];parle.currentTime=0;parle.play().catch(()=>{})}
  // La mer et la musique baissent quand Rouille parle.
  fond+=((parle&&!parle.paused&&!parle.ended?.4:1)-fond)*.08;sons.mer.volume=.2*fond;sons.taverne.volume=.15*fond;
@@ -65,15 +71,17 @@ function image(now){if(!joue)return;t+=Math.min(.1,(now-avant)/1000);avant=now;i
 function lancer(){joue=true;avant=performance.now();ambiance(true);requestAnimationFrame(image)}
 function fin(){
  joue=false;ambiance(false);parle=null;$('#texte').textContent='';$('#boutons').hidden=true;
- $('h1').textContent='Fin';$('#titre div').textContent='Personne n’a demandé son avis à Bernard.';$('#go').textContent='Revoir le film';$('#titre').hidden=false;$('#go').focus();
+ $('h1').textContent='Fin';$('#titre div').textContent='Personne n’a demandé son avis à Bernard.';$('#go').textContent='Revoir le film';document.body.classList.remove('depart');$('#titre').hidden=false;$('#go').focus();
  if(dansLeJeu)parent.postMessage('film-fini','*');
 }
-$('#go').onclick=()=>{t=0;faits.clear();vu='';parle=null;$('#titre').hidden=true;$('#boutons').hidden=false;$('#passer').focus();lancer()};
+$('#go').onclick=()=>{t=0;faits.clear();vu='';parle=null;document.body.classList.remove('depart');$('#titre').hidden=true;$('#boutons').hidden=false;$('#passer').focus();lancer()};
 $('#pause').onclick=()=>{if(joue){joue=false;ambiance(false)}else lancer()};
 $('#passer').onclick=fin;
+for(const b of ['#son','#sonDepart'])$(b).onclick=()=>reglerSon(!muet);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#boutons').hidden)fin()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&joue)$('#pause').click()});
 addEventListener('resize',()=>{if(!joue)montrer()});
 window.film={get etat(){return{t,total,joue,parle:parle?.src.split('/').pop(),pos:parle?.currentTime,duree:parle?.duration,erreurs:[...Object.values(voix),...Object.values(sons)].filter(a=>a.error).length}},aller(s){joue=false;ambiance(false);$('#titre').hidden=true;t=s;montrer()},plans:PLANS,voix};
-images[0].decode().then(montrer,()=>{}).then(()=>{if(dansLeJeu)$('#go').click()});
+if(dansLeJeu){document.body.classList.add('depart');$('h1').textContent='Port-à-Faux';$('#titre div').textContent='Brise-Lames';$('#go').textContent=debut?'Clique pour commencer':'Lancer le film';$('#go').focus()}
+images[0].decode().then(montrer,()=>{});
 </script></html>

@@ -12,7 +12,7 @@
 .enseigneBois .bois{position:absolute;inset:0;width:100%;height:100%}.enseigneBois div{position:relative;padding:20px 26px 22px 46px}
 #menuPort h1{font:italic 700 clamp(38px,3.6vw,54px)/1 Georgia,serif;color:var(--laiton);margin:0;letter-spacing:-1px;white-space:nowrap;text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre),0 6px 0 var(--encre)}
 #menuRubrique{position:relative;z-index:1;align-self:flex-start;margin:0 0 8px 104px;font:italic 700 25px/1.1 Georgia,serif;color:var(--creme);text-shadow:0 2px 0 var(--encre),0 0 9px #000}
-#menuPort #menuPanneaux{margin:0;width:100%;left:0;position:relative;z-index:1;display:grid;gap:clamp(5px,1.4vh,13px);padding-bottom:26px}
+#menuPort #menuPanneaux{margin:0;width:100%;left:0;top:0;transform:none;position:relative;z-index:1;display:grid;gap:clamp(5px,1.4vh,13px);padding-bottom:26px}
 .bois .fond{fill:var(--bois1);stroke:var(--encre);stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .bois .veine{fill:none;stroke:var(--bois3);stroke-width:2;opacity:.5;vector-effect:non-scaling-stroke}
 .bois .jour{stroke:#ffd9a0;stroke-width:3;opacity:.5;vector-effect:non-scaling-stroke}.bois .clou{fill:#ffcf6b;stroke:var(--encre);stroke-width:2}
