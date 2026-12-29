@@ -314,8 +314,8 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 .trioScroll tr:hover{background:#285260}
 .trioScroll strong{color:#77f1da}
 .trioScroll span{color:#ffce72}
-</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=364">
-<link rel="stylesheet" href="vue3d/style.css?v=364">
+</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=365">
+<link rel="stylesheet" href="vue3d/style.css?v=365">
 <style>/* Sur le Gué seulement, les commandes restent en dehors des cases. */
 @media(max-height:500px) and (min-aspect-ratio:3/2){
  #sea:not(.plat):has(#voirCarte:not([hidden])) #hint{
@@ -340,7 +340,7 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
   main:not(.repos):has(#voirCarte:not([hidden]))>footer{padding-top:75px}
 }
 
-</style><link rel="stylesheet" href="rues/ville.css?v=364"><script>document.documentElement.classList.add("promenade")</script><script>/* Anciens liens : invitations et exercices s'ouvrent dans la page du duel */if(location.search)location.replace("duel.html"+location.search)</script><link rel="stylesheet" href="menu.css?v=364">
+</style><link rel="stylesheet" href="rues/ville.css?v=365"><script>document.documentElement.classList.add("promenade")</script><script>/* Anciens liens : invitations et exercices s'ouvrent dans la page du duel */if(location.search)location.replace("duel.html"+location.search)</script><link rel="stylesheet" href="menu.css?v=365">
 <section id="ronde" aria-label="Port-à-Faux">
  <canvas tabindex="-1" id="rueVue" aria-label="La ville de Bernard à pied"></canvas>
  <div id="rueHUD">
@@ -349,6 +349,8 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
  <div id="rueDanger"><i></i><span>Rue tranquille</span></div>
  <div id="rueBoussole"><button id="ruePlan" aria-label="Ouvrir la carte des neuf quartiers"><canvas width="336" height="336" id="rueRadar"></canvas><span>Carte <kbd>M</kbd></span></button><button id="rueAide" aria-label="Afficher les commandes">?</button><button id="rueMenu" aria-label="Menu principal" title="Menu principal (Échap)">☰</button></div>
  <div id="rueEscorte"><div id="ruePortraits"></div><button id="rueEquipe">Équipe et objets <kbd>E</kbd></button><div class="jauge"><span>Bandes dispersées</span><b id="rueScore">0 / 9</b></div></div>
+ <aside id="rueObjectif" aria-label="Ton objectif"><button id="rueObjectifPlier" aria-label="Réduire ton objectif">×</button><div><small>Ton objectif</small><strong id="rueObjectifTitre"></strong><p id="rueObjectifTexte"></p>
+  <div id="rueObjectifFleche"><svg id="rueObjectifPointe" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 34 20 27 6 34z"/></svg><b id="rueObjectifDistance"></b></div><button id="rueObjectifCarte" hidden>Ouvrir la carte</button><em id="rueObjectifCompte"></em></div></aside>
  <div id="rueGuide"><span><kbd>ZQSD</kbd> Marcher</span><span><kbd>Maj</kbd> Courir</span><span><kbd>Espace</kbd> Sauter</span><span id="rueCam">Glisser pour tourner</span></div>
  <div id="rueTactile"><div id="rueStick"><i></i></div><button id="rueBond">Saut</button></div>
  </div>
@@ -359,7 +361,7 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
  <div id="rueListe"></div>
  <div id="rueInstructions" hidden>
  <p><b>Ton but : libérer les neuf quartiers de la ville.</b> Avance vers les fanions rouges : les gobelins y tendent des embuscades. Bats leur bande et le quartier est libre.</p>
- <dl><dt>Marcher</dt><dd>ZQSD, WASD ou flèches</dd><dt>Courir</dt><dd>Maintenir Maj</dd><dt>Sauter</dt><dd>Espace</dd><dt>Caméra</dt><dd>Glisser pour tourner, molette pour zoomer, R pour recentrer</dd><dt>Équipe</dt><dd>E pour choisir tes trois héros, leurs sorts et leurs objets</dd><dt>Menu</dt><dd>Échap pour revenir au menu principal</dd><dt>Carte</dt><dd>M pour voyager entre les quartiers</dd></dl>
+ <dl class="auDoigt"><dt>Marcher</dt><dd>Le rond en bas à gauche</dd><dt>Caméra</dt><dd>Glisse le doigt sur l’image</dd><dt>Équipe</dt><dd>Le bouton « Équipe et objets »</dd><dt>Menu</dt><dd>Le bouton ☰ en haut à droite</dd><dt>Carte</dt><dd>Touche la boussole pour changer de quartier</dd></dl><dl class="auClavier"><dt>Marcher</dt><dd>ZQSD, WASD ou flèches</dd><dt>Courir</dt><dd>Maintenir Maj</dd><dt>Sauter</dt><dd>Espace</dd><dt>Caméra</dt><dd>Glisser pour tourner, molette pour zoomer, R pour recentrer</dd><dt>Équipe</dt><dd>E pour choisir tes trois héros, leurs sorts et leurs objets</dd><dt>Menu</dt><dd>Échap pour revenir au menu principal</dd><dt>Carte</dt><dd>M pour voyager entre les quartiers</dd></dl>
  <p>En combat, les cases turquoise indiquent où marcher. Ce rappel reste disponible avec le bouton « ? ».</p>
  </div></section></div>
  <div id="rueAnnonce" hidden><div class="cartouche"><small id="rueSurtitre"></small><strong id="rueTitreCombat"></strong><p id="rueDetail"></p><span id="rueAttente" role="status" hidden>Préparation du combat…</span></div></div>
@@ -382,6 +384,6 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 <div id="rates" role="group" aria-label="Vitesse de lecture"><button data-rate="0.5">×0,5</button><button data-rate="1">×1</button><button data-rate="2">×2</button><button data-rate="4">×4</button></div>
 </div></footer>
 </main><section id="accueil" aria-label="Accueil" hidden></section><dialog id="modal"></dialog>
-<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=364"></script><script src="fiches.js?v=364"></script><script src="anime.js?v=364"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=364"></script><script src="combat.js?v=364"></script><script src="sorts.js?v=364"></script><script src="ia.js?v=364"></script><script src="reparties.js?v=364"></script><script src="labo-local.js?v=364"></script><script src="exemples.js?v=364"></script><script src="paysage.js?v=364"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=364"></script><script src="placement.js?v=364"></script><script src="pose.js?v=364"></script><script src="liaison.js?v=364"></script><script src="distance.js?v=364"></script><script src="accueil.js?v=364"></script><script src="jeu.js?v=364"></script>
+<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=365"></script><script src="fiches.js?v=365"></script><script src="anime.js?v=365"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=365"></script><script src="combat.js?v=365"></script><script src="sorts.js?v=365"></script><script src="ia.js?v=365"></script><script src="reparties.js?v=365"></script><script src="labo-local.js?v=365"></script><script src="exemples.js?v=365"></script><script src="paysage.js?v=365"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=365"></script><script src="placement.js?v=365"></script><script src="pose.js?v=365"></script><script src="liaison.js?v=365"></script><script src="distance.js?v=365"></script><script src="accueil.js?v=365"></script><script src="jeu.js?v=365"></script>
 <script>window.PAQUETS='vue3d/persos/'</script>
-<script src="rues/traces.js?v=364"></script><script src="rues/sommet.js?v=364"></script><script src="rues/pierre.js?v=364"></script><script src="vue3d/code.js?v=364"></script><script src="rues/port.js?v=364"></script><script src="rues/ouvrir.js?v=364"></script></html>
+<script src="rues/traces.js?v=365"></script><script src="rues/sommet.js?v=365"></script><script src="rues/pierre.js?v=365"></script><script src="vue3d/code.js?v=365"></script><script src="rues/port.js?v=365"></script><script src="rues/ouvrir.js?v=365"></script></html>

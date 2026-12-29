@@ -1888,6 +1888,36 @@ function choisirEquipe(){
 }
 rue('Equipe').onclick=choisirEquipe
 
+// V36 : la bulle « Ton objectif », toujours a l'ecran en ville, avec une fleche vers les gobelins les plus proches.
+let objectifVu='',objectifReplie=false
+const bulleObjectif=rue('Objectif'),auDoigt=matchMedia('(pointer:coarse)')
+function plierObjectif(oui){objectifReplie=oui;bulleObjectif.classList.toggle('replie',oui);rue('ObjectifPlier').textContent=oui?'Objectif':'×';rue('ObjectifPlier').setAttribute('aria-label',oui?'Afficher ton objectif':'Réduire ton objectif')}
+function suivreObjectif(){
+ if(etatRue!=='rue')return
+ const q=quartierRue,n=refuges.size,libre=refuges.has(q)
+ let zone=null,loin=1e9
+ if(!libre)for(const z of zonesRouges)if(z.q===q){const d=Math.max(0,Math.hypot(z.p.x-positionRue.x,z.p.z-positionRue.z)-z.r);if(d<loin){loin=d;zone=z}}
+ const etat=[q,n,libre,loin<1,auDoigt.matches].join()
+ if(etat!==objectifVu){
+  if(objectifVu&&objectifVu.split(',')[1]!==String(n))plierObjectif(false)
+  objectifVu=etat
+  const tout=n===9
+  rue('ObjectifTitre').textContent=tout?'Toute la ville est libre !':libre?'Quartier libéré !':'Chasse les gobelins'
+  rue('ObjectifTexte').textContent=tout?'Bravo, les neuf bandes sont parties.':libre?'Choisis le quartier suivant sur la carte.':loin<1?'Ils sont tout près. Avance encore, ils vont surgir !':'Suis la flèche jusqu’aux fanions rouges et gagne le combat.'+(auDoigt.matches&&!n?' Marche avec le rond en bas à gauche.':'')
+  rue('ObjectifCarte').hidden=!libre||tout
+  rue('ObjectifFleche').hidden=!zone||loin<1
+  rue('ObjectifCompte').textContent=n+' / 9 quartiers libres'
+ }
+ if(zone&&loin>=1){
+  const v=new V();cameraRue.getWorldDirection(v);const x=zone.p.x-positionRue.x,z=zone.p.z-positionRue.z
+  rue('ObjectifPointe').style.transform='rotate('+Math.atan2(-x*v.z+z*v.x,x*v.x+z*v.z)+'rad)'
+  rue('ObjectifDistance').textContent=Math.max(1,Math.round(loin))+' m'
+ }
+}
+setInterval(suivreObjectif,150)
+rue('ObjectifPlier').onclick=()=>plierObjectif(!objectifReplie)
+rue('ObjectifCarte').onclick=()=>ouvrirPanneau()
+
 // V36 : le menu principal, en panneaux de bois plantes devant la ville, et le film au premier lancement.
 const CLE_REFUGES='brise-lames.v36.refuges'
 const menuPort=document.getElementById('menuPort'),filmPort=document.getElementById('filmPort')
@@ -2016,8 +2046,7 @@ function partirEnVille(){
  menuPort.hidden=true;etatRue='rue';jalons.visible=true;rue('HUD').hidden=false
  viserRue(0,true);constaterRisque();mettreLieu(quartierRue)
  toileRue.focus({preventScroll:true})
- // La premiere fois, le but et les touches s'affichent une fois la camera descendue.
- if(!lireCle('brise-lames.v36.aide'))setTimeout(()=>{if(etatRue!=='rue'||fenetreRue)return;garderCle('brise-lames.v36.aide','vue');ouvrirPanneau(true)},1800)
+ plierObjectif(false);suivreObjectif()
 }
 function jouerFilm(suite,mode='jeu'){
  filmSuite=suite;filmOuvert=true;menuPort.hidden=true;Son.finish()
