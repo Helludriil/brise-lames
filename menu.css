@@ -30,7 +30,7 @@
 .panneau.petit{width:62%;min-height:52px;padding:6px 20px 8px 40px}.panneau.petit .embleme{width:27px;height:27px}.panneau.petit b{font-size:20px}
 .panneau.sur .fond{fill:#a33324}
 #menuPied{position:fixed;right:22px;bottom:16px;font:italic 15px Georgia,serif;color:#fff4db;text-shadow:0 1px 4px #000,0 0 10px #000}
-#ronde #rueMenu{position:absolute;top:42px;left:-42px;border-radius:50%;border:1px solid #ffd283;background:var(--nuit);width:32px;height:32px;font:bold 17px/1 "Segoe UI",sans-serif;color:var(--or);box-shadow:0 0 0 2px #092330b5}
+#ronde :is(#rueMenu,#rueImage){position:absolute;top:42px;left:-42px;border-radius:50%;border:1px solid #ffd283;background:var(--nuit);width:32px;height:32px;font:bold 17px/1 "Segoe UI",sans-serif;color:var(--or);box-shadow:0 0 0 2px #092330b5}
 @media(max-aspect-ratio:1/1){#menuPort{background:linear-gradient(#06202c66,#06202c22 40%,#06202c88)}.poteau{margin-inline:auto}#menuPied{left:0;right:0;bottom:8px;text-align:center}}
 @media(max-height:520px){#menuPort{background:linear-gradient(90deg,#06202cc0,#06202c44 80%)}.poteau{width:min(620px,94vw)}#menuPanneaux{grid-template-columns:1fr 1fr}.enseigneBois{width:330px}.enseigneBois div{padding:9px 20px 12px 38px}#menuPort h1{font-size:34px}#menuRubrique{margin:0 0 4px 104px}.panneau{min-height:56px;padding-left:34px}.poteau::before,.poteau::after{display:none}.mots b{font-size:19px}.mots small{font-size:12px}.panneau .embleme{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.panneau,#rueCommencer{animation:none;transition:none}}
@@ -58,3 +58,9 @@ html #modal::backdrop{background:#06202c8c;backdrop-filter:blur(2px)}
 #menuPied{text-align:right}#menuPied small{display:block;font:600 12px/1.4 "Segoe UI",sans-serif;text-transform:none;letter-spacing:0}
 @media(max-aspect-ratio:1/1){#menuPied{text-align:center}}
 @media(max-height:520px){#menuPied{bottom:5px;font-size:13px}#menuPied small{font-size:11px}}
+#ronde #rueImage{top:84px;left:-34px}
+@media(pointer:coarse){#ronde :is(#rueMenu,#rueImage){width:38px;height:38px}#ronde #rueImage{top:88px}}
+/* Telephone debout : l'aide reste sur la carte, elle cachait le nom du heros et « Fin du tour » */
+@media(max-aspect-ratio:4/5){main #sea:not(:has(#voirCarte:not([hidden]))) #hint{top:auto;bottom:6px}}
+/* Telephone couche : « Vue » et « 3D » passaient sous « Fin du tour » */
+@media(pointer:coarse) and (max-height:500px) and (min-aspect-ratio:5/4){main #sea:not(:has(#voirCarte:not([hidden]))) #outils3d{top:auto;bottom:8px;right:152px}#rueObjectif em{display:none}}

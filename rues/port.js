@@ -499,6 +499,9 @@ for(const liste of [graph,monde.stands,monde.specialites,monde.plateaux,monde.mo
 const origines=quartiers.map(q=>graph[q.node].p)
 const mondeRue=new T.Scene(),cameraRue=new T.PerspectiveCamera(54,1,.065,480),toileRue=rue('Vue')
 const peintre=new T.WebGLRenderer({canvas:toileRue,antialias:true,powerPreference:'high-performance'})
+// Netteté de la ville, réglable dans « Image » : auto et moyenne gardent la valeur d'origine.
+const nettetes={auto:1.35,0:1,1:1.35,2:1.8,3:2.5}
+function reglerNettete(q){peintre.setPixelRatio(Math.min(window.devicePixelRatio,nettetes[q]||1.35));if(q!==undefined&&visiteActive)peintre.setSize(innerWidth,innerHeight,false)}
 peintre.setPixelRatio(Math.min(window.devicePixelRatio,1.35))
 peintre.shadowMap.enabled=true;peintre.shadowMap.type=T.PCFShadowMap;peintre.shadowMap.autoUpdate=false
 const solPort=new T.Group(),personnes=new T.Group(),jalons=new T.Group()
@@ -2021,7 +2024,7 @@ function menuMulti(){
 function menuOptions(){
  panneaux('Options',[
   {nom:'Son',detail:'Musique, bruitages, répliques',dessin:'son',faire:()=>Son.panel()},
-  {nom:'Combat en 3D',detail:'Qualité de l’image et caméra',dessin:'image',faire(){const b=document.getElementById('reglages3d');if(b)b.click();const f=document.getElementById('close');if(f)f.textContent='Retour'}},
+  {nom:'Image',detail:'Qualité et caméra',dessin:'image',faire:reglerImage},
   {nom:'Plein écran',dessin:'ecran',faire(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}},
   {nom:'Revoir le film',detail:'Bernard, avant la ville',dessin:'film',faire:()=>jouerFilm(()=>{menuPort.hidden=false})}
  ],menuRacine)
@@ -2082,6 +2085,10 @@ for(const [haut,duree,retard,taille] of [[9,34,-6,44],[17,47,-29,30],[6,41,-20,2
  const m=document.createElement('i');m.className='mouette';m.style.cssText=`top:${haut}%;--d:${duree}s;--r:${retard}s;width:${taille}px`
  m.innerHTML='<svg viewBox="0 0 60 30"><path d="M30 19Q20 3 3 9q14 0 22 13 5 5 10 0Q43 9 57 9 40 3 30 19z"/></svg>';menuPort.prepend(m)
 }
+// Le meme reglage sert au menu, en ville et en combat.
+function reglerImage(){const b=document.getElementById('reglages3d');if(!b)return;interrompreClavier();b.click();const f=document.getElementById('close');if(f)f.textContent='Retour'}
+rue('Image').onclick=reglerImage
+try{const q=JSON.parse(lireCle('brise-lames.v36.vue3d')||'{}').finesse;if(q!==undefined)reglerNettete(q)}catch{}
 
 let villePrete=false
 window.patrouille={
@@ -2095,7 +2102,7 @@ window.patrouille={
  armer(){combatPret=true;habillerEquipe().catch(e=>console.error(e)).finally(accueillir);rue('Attente').hidden=true;autoriserJeu()},
  get champ(){return angleParvis(defi)},
  get ancrage(){return mesurerParvis()},
- stade,costume,fin,souci,gres,
+ stade,costume,fin,souci,gres,qualite:reglerNettete,
  get reperes(){solPort.updateMatrixWorld(true);const b=new T.Box3().setFromObject(solPort),y=new T.Box3().setFromObject(solPort.getObjectByName('Bernard • le guetteur'));return {ville:[b.min.toArray(),b.max.toArray()],yeux:[y.min.toArray(),y.max.toArray()],places:quartiers.map((q,i)=>[q.nom,parvis[i].point.toArray().map(Math.round)])}},
  cadreMenu
 }

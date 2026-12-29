@@ -314,8 +314,8 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 .trioScroll tr:hover{background:#285260}
 .trioScroll strong{color:#77f1da}
 .trioScroll span{color:#ffce72}
-</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=365">
-<link rel="stylesheet" href="vue3d/style.css?v=365">
+</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=366">
+<link rel="stylesheet" href="vue3d/style.css?v=366">
 <style>/* Sur le Gué seulement, les commandes restent en dehors des cases. */
 @media(max-height:500px) and (min-aspect-ratio:3/2){
  #sea:not(.plat):has(#voirCarte:not([hidden])) #hint{
@@ -340,14 +340,14 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
   main:not(.repos):has(#voirCarte:not([hidden]))>footer{padding-top:75px}
 }
 
-</style><link rel="stylesheet" href="rues/ville.css?v=365"><script>document.documentElement.classList.add("promenade")</script><script>/* Anciens liens : invitations et exercices s'ouvrent dans la page du duel */if(location.search)location.replace("duel.html"+location.search)</script><link rel="stylesheet" href="menu.css?v=365">
+</style><link rel="stylesheet" href="rues/ville.css?v=366"><script>document.documentElement.classList.add("promenade")</script><script>/* Anciens liens : invitations et exercices s'ouvrent dans la page du duel */if(location.search)location.replace("duel.html"+location.search)</script><link rel="stylesheet" href="menu.css?v=366">
 <section id="ronde" aria-label="Port-à-Faux">
  <canvas tabindex="-1" id="rueVue" aria-label="La ville de Bernard à pied"></canvas>
  <div id="rueHUD">
  <div class="cartouche" id="rueLieu"><div class="disque"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.3"><circle cx="32" cy="12" r="6"/><path d="M32 18v34M16 24h32M6 35q4 17 26 20 20-3 26-20M5 45l1-11 11 4m30 0 11-4 1 11"/><circle cx="32" cy="32" r="29" stroke-width="1" stroke-dasharray="2 4"/></svg></div>
  <div><small>Port-à-Faux</small><strong id="rueNom">Le Fanal</strong></div></div>
  <div id="rueDanger"><i></i><span>Rue tranquille</span></div>
- <div id="rueBoussole"><button id="ruePlan" aria-label="Ouvrir la carte des neuf quartiers"><canvas width="336" height="336" id="rueRadar"></canvas><span>Carte <kbd>M</kbd></span></button><button id="rueAide" aria-label="Afficher les commandes">?</button><button id="rueMenu" aria-label="Menu principal" title="Menu principal (Échap)">☰</button></div>
+ <div id="rueBoussole"><button id="ruePlan" aria-label="Ouvrir la carte des neuf quartiers"><canvas width="336" height="336" id="rueRadar"></canvas><span>Carte <kbd>M</kbd></span></button><button id="rueAide" aria-label="Afficher les commandes">?</button><button id="rueMenu" aria-label="Menu principal" title="Menu principal (Échap)">☰</button><button id="rueImage" aria-label="Qualité de l’image" title="Qualité de l’image">⚙</button></div>
  <div id="rueEscorte"><div id="ruePortraits"></div><button id="rueEquipe">Équipe et objets <kbd>E</kbd></button><div class="jauge"><span>Bandes dispersées</span><b id="rueScore">0 / 9</b></div></div>
  <aside id="rueObjectif" aria-label="Ton objectif"><button id="rueObjectifPlier" aria-label="Réduire ton objectif">×</button><div><small>Ton objectif</small><strong id="rueObjectifTitre"></strong><p id="rueObjectifTexte"></p>
   <div id="rueObjectifFleche"><svg id="rueObjectifPointe" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 34 20 27 6 34z"/></svg><b id="rueObjectifDistance"></b></div><button id="rueObjectifCarte" hidden>Ouvrir la carte</button><em id="rueObjectifCompte"></em></div></aside>
@@ -384,6 +384,6 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 <div id="rates" role="group" aria-label="Vitesse de lecture"><button data-rate="0.5">×0,5</button><button data-rate="1">×1</button><button data-rate="2">×2</button><button data-rate="4">×4</button></div>
 </div></footer>
 </main><section id="accueil" aria-label="Accueil" hidden></section><dialog id="modal"></dialog>
-<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=365"></script><script src="fiches.js?v=365"></script><script src="anime.js?v=365"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=365"></script><script src="combat.js?v=365"></script><script src="sorts.js?v=365"></script><script src="ia.js?v=365"></script><script src="reparties.js?v=365"></script><script src="labo-local.js?v=365"></script><script src="exemples.js?v=365"></script><script src="paysage.js?v=365"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=365"></script><script src="placement.js?v=365"></script><script src="pose.js?v=365"></script><script src="liaison.js?v=365"></script><script src="distance.js?v=365"></script><script src="accueil.js?v=365"></script><script src="jeu.js?v=365"></script>
+<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=366"></script><script src="fiches.js?v=366"></script><script src="anime.js?v=366"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=366"></script><script src="combat.js?v=366"></script><script src="sorts.js?v=366"></script><script src="ia.js?v=366"></script><script src="reparties.js?v=366"></script><script src="labo-local.js?v=366"></script><script src="exemples.js?v=366"></script><script src="paysage.js?v=366"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=366"></script><script src="placement.js?v=366"></script><script src="pose.js?v=366"></script><script src="liaison.js?v=366"></script><script src="distance.js?v=366"></script><script src="accueil.js?v=366"></script><script src="jeu.js?v=366"></script>
 <script>window.PAQUETS='vue3d/persos/'</script>
-<script src="rues/traces.js?v=365"></script><script src="rues/sommet.js?v=365"></script><script src="rues/pierre.js?v=365"></script><script src="vue3d/code.js?v=365"></script><script src="rues/port.js?v=365"></script><script src="rues/ouvrir.js?v=365"></script></html>
+<script src="rues/traces.js?v=366"></script><script src="rues/sommet.js?v=366"></script><script src="rues/pierre.js?v=366"></script><script src="vue3d/code.js?v=366"></script><script src="rues/port.js?v=366"></script><script src="rues/ouvrir.js?v=366"></script></html>

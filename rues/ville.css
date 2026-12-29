@@ -73,7 +73,7 @@ html.promenade:not(.miseEnPlace) body>main,html.promenade body>#accueil,html:not
 #rueResultat button{margin-top:18px;padding:12px 24px}
 #rueTactile{display:none}
 #rueResultat{z-index:100}
-html:not(.promenade) main #setup,html:not(.promenade) main #reset,html:not(.promenade) main #difficulty,html:not(.promenade) main #reglages3d{display:none!important}
+html:not(.promenade) main #setup,html:not(.promenade) main #reset,html:not(.promenade) main #difficulty{display:none!important}
 @media (max-width:1070px){#ruePause strong{display:none}}
 @media(max-width:890px),(pointer:coarse){
  #rueGuide{display:none}
