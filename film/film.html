@@ -53,12 +53,14 @@ function montrer(){
  if(cv.width!==L||cv.height!==A){cv.width=L;cv.height=A}
  x.fillStyle='#000';x.fillRect(0,0,L,A);
  if(m.naturalWidth){
-  const W=m.naturalWidth,H=m.naturalHeight,g=Math.max(L/W,A/H),e=Math.min(L/W,A/H),petit=innerWidth<innerHeight||innerHeight<520;
-  // Petit ecran : on part de l'image entiere et on zoome a peine, sinon les bords sont coupes.
-  const k=(petit?e*(1+(v(2)-1)*.12):g*v(2))*(p.tangue?(petit?1.04:1.12):1);
+  const W=m.naturalWidth,H=m.naturalHeight,g=Math.max(L/W,A/H),e=Math.min(L/W,A/H),large=L/W>e*1.01;
+  // On part de l'image entiere et on zoome a peine, sinon les bords sont coupes.
+  const k=e*(1+(v(2)-1)*(large?.04:.12))*(p.tangue&&!large?1.04:1);
   let cx=v(0)*W,cy=v(1)*H;cx=L/k>=W?W/2:Math.min(W-L/2/k,Math.max(L/2/k,cx));cy=A/k>=H?H/2:Math.min(H-A/2/k,Math.max(A/2/k,cy));
+  // Le dessin tient en entier ; les cotes sont remplis par le meme dessin, tres flou et sombre
+  if(large){let f=m.flou;if(!f){f=m.flou=document.createElement('canvas');f.width=192;f.height=128;const y=f.getContext('2d');y.filter='blur(9px)';y.drawImage(m,-12,-8,216,144)}x.globalAlpha*=.4;x.drawImage(f,(L-W*g)/2,(A-H*g)/2,W*g,H*g);x.globalAlpha/=.4}
   const c=q-p.choc;x.save();x.translate(L/2,A/2);
-  if(!calme){if(c>0&&c<.7)x.translate(10*D*Math.sin(c*70)*(.7-c),14*D*Math.sin(c*83)*(.7-c));x.rotate(p.tangue?.045*Math.sin(q*3):0)}
+  if(!calme){if(c>0&&c<.7)x.translate(10*D*Math.sin(c*70)*(.7-c),14*D*Math.sin(c*83)*(.7-c));x.rotate(p.tangue?(large?.015:.045)*Math.sin(q*3):0)}
   x.scale(k,k);x.drawImage(m,-cx,-cy);x.restore();
  }
  x.fillStyle='rgba(0,0,0,'+(1-doux(Math.min(q/.4,(p.d-q)/.4,1)))+')';x.fillRect(0,0,L,A);
