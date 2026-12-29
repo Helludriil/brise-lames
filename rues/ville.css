@@ -128,3 +128,4 @@ html:not(.promenade) main #setup,html:not(.promenade) main #reset,html:not(.prom
 @media(max-width:890px),(pointer:coarse){#rueObjectif{left:14px;top:106px;width:238px;padding:10px 13px}#rueObjectif strong{font-size:18px}#rueObjectif p{font-size:14px;margin-bottom:6px}}
 @media(pointer:coarse){#ronde kbd{display:none}}
 @media(max-height:520px){#rueObjectif{top:99px;width:262px;padding:7px 12px}#rueObjectif p{font-size:13px;line-height:1.25;margin-bottom:3px}#rueObjectif strong{font-size:16px;margin-bottom:2px}#rueObjectifFleche{position:absolute;right:10px;bottom:5px}#rueObjectifFleche svg{width:24px;height:24px}#rueObjectifFleche b{font-size:17px}#rueObjectif em{margin-top:3px}}
+@media(max-aspect-ratio:4/5){#ronde #rueAvis{top:auto;bottom:190px}}

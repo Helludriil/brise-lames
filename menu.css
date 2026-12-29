@@ -63,4 +63,6 @@ html #modal::backdrop{background:#06202c8c;backdrop-filter:blur(2px)}
 /* Telephone debout : l'aide reste sur la carte, elle cachait le nom du heros et « Fin du tour » */
 @media(max-aspect-ratio:4/5){main #sea:not(:has(#voirCarte:not([hidden]))) #hint{top:auto;bottom:6px}}
 /* Telephone couche : « Vue » et « 3D » passaient sous « Fin du tour » */
-@media(pointer:coarse) and (max-height:500px) and (min-aspect-ratio:5/4){main #sea:not(:has(#voirCarte:not([hidden]))) #outils3d{top:auto;bottom:8px;right:152px}#rueObjectif em{display:none}}
+@media(pointer:coarse) and (max-height:500px) and (min-aspect-ratio:5/4){main #sea:not(:has(#voirCarte:not([hidden]))) #outils3d{top:auto!important;bottom:8px!important;right:152px!important}#rueObjectif em{display:none}}
+#conseilEcran{position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;margin:auto;max-width:460px;display:flex;gap:12px;align-items:center;padding:12px 14px;color:#2a1407;background:linear-gradient(#fff3cf,#f3d9a0);border:3px solid #2a1407;border-radius:13px;box-shadow:0 7px 18px #0009;font:500 16px/1.35 "Segoe UI",sans-serif}
+#conseilEcran button{flex:none;min-height:44px;padding:8px 14px;font:700 16px "Segoe UI",sans-serif;color:#fff1cf;background:#1c6c74;border:2px solid #2a1407;border-radius:9px}

@@ -1304,6 +1304,43 @@ function eclairerRue(actif){
  if(actif)parvis[8].calade.visible=true
  solPort.traverse(o=>{if(o.isMesh&&o.userData.ombreRue!==undefined)o.castShadow=actif&&o.userData.ombreRue})
 }
+// Au doigt, le combat ne garde que la ville proche : dessinee entiere, elle faisait 2,4 millions de triangles sur 2,7.
+// Trois distances (en pas de la ville) : petits details, decor courant, grandes masses au loin.
+const PORTEE=[17,34,78]
+let decoupe=null
+function rendreVille(){
+ if(!decoupe)return
+ decoupe.traverse(o=>o.geometry?.dispose());decoupe.removeFromParent();decoupe=null
+ for(const o of solPort.children)if(lotsPort.has(o.name))o.visible=true
+}
+function decouperVille(centre){
+ rendreVille();if(!matchMedia('(pointer: coarse)').matches)return
+ decoupe=new T.Group();decoupe.name='Ville proche'
+ for(const lot of solPort.children){
+  if(!lotsPort.has(lot.name))continue
+  lot.visible=false
+  for(const m of lot.children){
+   const portee=/détails|Lierre|Orpins/.test(m.name)?PORTEE[0]:/Décor|Éboulis/.test(m.name)?PORTEE[1]:PORTEE[2]
+   const g=m.geometry,P=g.attributes.position.array,N=g.attributes.normal.array,C=g.attributes.color.array,I=g.index.array
+   const cx=(centre.x-80)*100,cy=(centre.y-200)*100,cz=(centre.z-4)*100,r2=(portee*100)**2
+   if(!g.boundingSphere)g.computeBoundingSphere()
+   if(Math.hypot(g.boundingSphere.center.x-cx,g.boundingSphere.center.y-cy,g.boundingSphere.center.z-cz)-g.boundingSphere.radius>portee*100)continue
+   const pres=new Uint8Array(P.length/3)
+   for(let i=0,k=0;i<pres.length;i++,k+=3){const x=P[k]-cx,y=P[k+1]-cy,z=P[k+2]-cz;if(x*x+y*y+z*z<r2)pres[i]=1}
+   const rang=new Int32Array(pres.length).fill(-1),index=[],garde=[]
+   const point=i=>{if(rang[i]<0){rang[i]=garde.length;garde.push(i)}return rang[i]}
+   for(let i=0;i<I.length;i+=3)if(pres[I[i]]||pres[I[i+1]]||pres[I[i+2]])index.push(point(I[i]),point(I[i+1]),point(I[i+2]))
+   if(!index.length)continue
+   const p=new Float32Array(garde.length*3),n=new Int8Array(garde.length*3),c=new Uint8Array(garde.length*3)
+   garde.forEach((i,j)=>{for(let k=0;k<3;k++){p[j*3+k]=P[i*3+k];n[j*3+k]=N[i*3+k];c[j*3+k]=C[i*3+k]}})
+   const f=new T.BufferGeometry()
+   f.setAttribute('position',new T.BufferAttribute(p,3));f.setAttribute('normal',new T.BufferAttribute(n,3,true));f.setAttribute('color',new T.BufferAttribute(c,3,true));f.setIndex(index)
+   const o=new T.Mesh(f,m.material);o.name=m.name;o.matrixAutoUpdate=false;o.matrix.copy(m.matrix);o.receiveShadow=true;o.castShadow=false;o.userData.sansAO=false
+   decoupe.add(o)
+  }
+ }
+ solPort.add(decoupe)
+}
 let installerArene=()=>{},lieuActif=null,parvisActif=null,monture=null
 function angleParvis(q){
  const az=[2.89,2.12,.72,2.53,2.39,.82,2.32,.63,.534][q]
@@ -1337,6 +1374,7 @@ function stade(T,S,g,Y0){
   motif.sceau.position.set(4,parvisActif.haut(40)-.126,4)
   habillerObstacles(q,parvisActif)
   rue('Arene').textContent=gardes[q][0]
+  decouperVille(site.point)
  }
  return {battre(t,cam){
   guetter(t)
@@ -1614,7 +1652,7 @@ async function retourRue(gagne=false){
  for(const modal of document.querySelectorAll('dialog[open]'))modal.close()
  rue('Resultat').hidden=rue('Pause').hidden=true
  document.documentElement.classList.add('promenade');document.querySelector('main').inert=true
- mondeRue.add(solPort);masqueVille.value=1;eclairerRue(true);soleilAu(positionRue,true)
+ rendreVille();mondeRue.add(solPort);masqueVille.value=1;eclairerRue(true);soleilAu(positionRue,true)
  for(const a of hostiles)a.pivot.visible=false
  positionRue.copy(episode.p);pasRue.az=episode.az;pasRue.v=pasRue.haut=0
  rue('Annonce').hidden=true;rue('HUD').hidden=true
@@ -2025,7 +2063,7 @@ function menuOptions(){
  panneaux('Options',[
   {nom:'Son',detail:'Musique, bruitages, répliques',dessin:'son',faire:()=>Son.panel()},
   {nom:'Image',detail:'Qualité et caméra',dessin:'image',faire:reglerImage},
-  {nom:'Plein écran',dessin:'ecran',faire(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}},
+  {nom:'Plein écran',dessin:'ecran',faire:()=>PleinEcran.basculer()},
   {nom:'Revoir le film',detail:'Bernard, avant la ville',dessin:'film',faire:()=>jouerFilm(()=>{menuPort.hidden=false})}
  ],menuRacine)
 }
