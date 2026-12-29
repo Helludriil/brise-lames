@@ -2028,7 +2028,7 @@ addEventListener('message',e=>{
  const f=filmSuite;filmSuite=null;lancerSon();f?.()
  if(!menuPort.hidden)menuPort.querySelector('button')?.focus({preventScroll:true})
 })
-// La barre de chargement est finie : le film a chaque lancement ou F5 (demande de Clement, pour l'instant).
+// La barre de chargement est finie : le film a chaque lancement ou F5 (demande de Origine, pour l'instant).
 // Seul le retour d'un duel (#menu) va droit au menu ; l'adresse est nettoyee pour que F5 relance tout.
 function accueillir(){
  if(accueilli)return
