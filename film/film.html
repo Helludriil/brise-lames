@@ -7,7 +7,12 @@
 [hidden]{display:none!important}h1{font:italic bold clamp(34px,6vw,76px)/1.1 Georgia,serif;color:#ffe6a6;margin:0 0 12px}
 button{font:600 18px "Segoe UI",sans-serif;padding:12px 24px;border:0;border-radius:9px;background:#ffc956;color:#301e0a;cursor:pointer}button:focus-visible{outline:3px solid #fff}
 #go{margin-top:22px}#boutons{position:absolute;right:18px;bottom:38px;display:flex;gap:8px}#boutons button{font-size:15px;padding:10px 15px}#pause{background:#1d3a49;color:#fff4db}
-@media(max-width:760px){#texte{padding:0 12px 44px;font-size:17px}#boutons{bottom:6px;right:8px}#boutons button{padding:6px 12px;font-size:14px}}
+/* Telephone debout : l'image entiere au milieu, les sous-titres dessous, les boutons en bas */
+@media(max-aspect-ratio:1/1){#scene{inset:auto 0;top:calc(42vh - 33.35vw);top:calc(42dvh - 33.35vw);height:66.7vw}
+#texte{top:calc(42vh + 33.35vw + 10px);top:calc(42dvh + 33.35vw + 10px);bottom:auto;height:120px;padding:0 18px;align-items:flex-start;font-size:21px}
+#boutons{left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));justify-content:center}#boutons button{font-size:17px;padding:13px 18px}}
+/* Telephone couche : plus de place pour l'image */
+@media(max-height:520px) and (min-aspect-ratio:1/1){#scene{inset:0 0 58px}#texte{height:58px;padding:0 270px 0 14px;font-size:16px;line-height:1.2}#boutons{right:10px;bottom:9px;gap:6px}#boutons button{font-size:14px;padding:9px 11px}}
 #son{background:#1d3a49;color:#fff4db}#sonDepart{margin-top:16px;background:#0d2c3a;color:#fff4db;border:2px solid #ffc956;font-size:16px;padding:9px 18px}
 .depart #titre{background:radial-gradient(ellipse at 50% 42%,#206477,#092633 70%)}.depart #scene,.depart #texte{visibility:hidden}
 .depart #go{font:italic 700 24px/1.2 Georgia,serif;background:linear-gradient(#fff0a3,#ffc956 45%,#e09227);border:3px solid #2a1407;border-radius:12px;padding:14px 30px;box-shadow:0 5px 0 #6b3a10,0 10px 22px #0009}
@@ -48,8 +53,10 @@ function montrer(){
  if(cv.width!==L||cv.height!==A){cv.width=L;cv.height=A}
  x.fillStyle='#000';x.fillRect(0,0,L,A);
  if(m.naturalWidth){
-  const W=m.naturalWidth,H=m.naturalHeight,k=Math.max(L/W,A/H)*v(2)*(p.tangue?1.12:1);
-  let cx=v(0)*W,cy=v(1)*H;cx=Math.min(W-L/2/k,Math.max(L/2/k,cx));cy=Math.min(H-A/2/k,Math.max(A/2/k,cy));
+  const W=m.naturalWidth,H=m.naturalHeight,g=Math.max(L/W,A/H),e=Math.min(L/W,A/H),petit=innerWidth<innerHeight||innerHeight<520;
+  // Petit ecran : on part de l'image entiere et on zoome a peine, sinon les bords sont coupes.
+  const k=(petit?e*(1+(v(2)-1)*.12):g*v(2))*(p.tangue?(petit?1.04:1.12):1);
+  let cx=v(0)*W,cy=v(1)*H;cx=L/k>=W?W/2:Math.min(W-L/2/k,Math.max(L/2/k,cx));cy=A/k>=H?H/2:Math.min(H-A/2/k,Math.max(A/2/k,cy));
   const c=q-p.choc;x.save();x.translate(L/2,A/2);
   if(!calme){if(c>0&&c<.7)x.translate(10*D*Math.sin(c*70)*(.7-c),14*D*Math.sin(c*83)*(.7-c));x.rotate(p.tangue?.045*Math.sin(q*3):0)}
   x.scale(k,k);x.drawImage(m,-cx,-cy);x.restore();
