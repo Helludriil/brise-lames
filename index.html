@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Brise-Lames</title>
+<meta name="robots" content="noindex"><title>Brise-Lames · Port-à-Faux (voix : elevenlabs.io)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#081c28;color:#f6f2de;font:15px "Segoe UI",sans-serif;--gold:#ffce72;--a:#53ebd7;--b:#ff846c}
 main{height:100dvh;min-height:570px;display:grid;grid-template-rows:80px 1fr 132px;overflow:hidden}
@@ -314,8 +314,63 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 .trioScroll tr:hover{background:#285260}
 .trioScroll strong{color:#77f1da}
 .trioScroll span{color:#ffce72}
-</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=35">
-<link rel="stylesheet" href="vue3d/style.css?v=35">
+</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=36">
+<link rel="stylesheet" href="vue3d/style.css">
+<style>/* Sur le Gué seulement, les commandes restent en dehors des cases. */
+@media(max-height:500px) and (min-aspect-ratio:3/2){
+ #sea:not(.plat):has(#voirCarte:not([hidden])) #hint{
+  left:calc(50% + 28px);max-width:calc(100% - 442px);line-height:1.16;font-size:11px;padding:4px 8px;white-space:normal
+ }
+}
+@media(max-aspect-ratio:4/5){
+  #sea:has(#voirCarte:not([hidden])) #outils3d{
+   top:calc(100% + 4px)!important;bottom:auto!important;left:0;right:0!important;
+   justify-content:center;pointer-events:none
+  }
+  #sea:has(#voirCarte:not([hidden])) #outils3d button{min-width:72px;pointer-events:auto}
+  #sea:has(#voirCarte:not([hidden])) #hint{
+   top:calc(100% + 45px);max-height:46px;line-height:1.2;font-size:12px;padding:6px 9px;overflow:auto
+  }
+  main:not(.repos):has(#voirCarte:not([hidden]))>footer{padding-top:96px}
+}
+@media(max-aspect-ratio:4/5) and (max-height:720px){
+  #sea:has(#voirCarte:not([hidden])) #outils3d{gap:4px}
+  #sea:has(#voirCarte:not([hidden])) #outils3d button{padding:3px 6px;min-height:28px}
+  #sea:has(#voirCarte:not([hidden])) #hint{top:calc(100% + 35px);font-size:11px;padding:4px 7px;max-height:36px}
+  main:not(.repos):has(#voirCarte:not([hidden]))>footer{padding-top:75px}
+}
+
+</style><link rel="stylesheet" href="rues/ville.css"><script>document.documentElement.classList.add("promenade")</script><script>/* Anciens liens : invitations et exercices s'ouvrent dans la page du duel */if(location.search)location.replace("duel.html"+location.search)</script><link rel="stylesheet" href="menu.css?v=36">
+<section id="ronde" aria-label="Port-à-Faux">
+ <canvas tabindex="-1" id="rueVue" aria-label="La ville de Bernard à pied"></canvas>
+ <div id="rueHUD">
+ <div class="cartouche" id="rueLieu"><div class="disque"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.3"><circle cx="32" cy="12" r="6"/><path d="M32 18v34M16 24h32M6 35q4 17 26 20 20-3 26-20M5 45l1-11 11 4m30 0 11-4 1 11"/><circle cx="32" cy="32" r="29" stroke-width="1" stroke-dasharray="2 4"/></svg></div>
+ <div><small>Port-à-Faux</small><strong id="rueNom">Le Fanal</strong></div></div>
+ <div id="rueDanger"><i></i><span>Rue tranquille</span></div>
+ <div id="rueBoussole"><button id="ruePlan" aria-label="Ouvrir la carte des neuf quartiers"><canvas width="336" height="336" id="rueRadar"></canvas><span>Carte <kbd>M</kbd></span></button><button id="rueAide" aria-label="Afficher les commandes">?</button><button id="rueMenu" aria-label="Menu principal" title="Menu principal (Échap)">☰</button></div>
+ <div id="rueEscorte"><div id="ruePortraits"></div><button id="rueEquipe">Équipe et objets <kbd>E</kbd></button><div class="jauge"><span>Bandes dispersées</span><b id="rueScore">0 / 9</b></div></div>
+ <div id="rueGuide"><span><kbd>ZQSD</kbd> Marcher</span><span><kbd>Maj</kbd> Courir</span><span><kbd>Espace</kbd> Sauter</span><span id="rueCam">Glisser pour tourner</span></div>
+ <div id="rueTactile"><div id="rueStick"><i></i></div><button id="rueBond">Saut</button></div>
+ </div>
+ <div id="rueAvis" role="status" hidden></div>
+ <div id="rueMasque" hidden>
+ <section id="ruePanneau" class="cartouche"><button id="rueFermer" aria-label="Fermer">×</button>
+ <small>Port-à-Faux</small><h2 id="rueTitre">Les neuf quartiers</h2>
+ <div id="rueListe"></div>
+ <div id="rueInstructions" hidden>
+ <p>Ton équipe de trois héros traverse la ville de Bernard. Le premier marche devant, les deux autres le suivent.</p>
+ <dl><dt>Marcher</dt><dd>ZQSD, WASD ou flèches</dd><dt>Courir</dt><dd>Maintenir Maj</dd><dt>Sauter</dt><dd>Espace</dd><dt>Caméra</dt><dd>Glisser pour tourner, molette pour zoomer, R pour recentrer</dd><dt>Équipe</dt><dd>E pour choisir tes trois héros, leurs sorts et leurs objets</dd><dt>Menu</dt><dd>Échap pour revenir au menu principal</dd><dt>Carte</dt><dd>M pour voyager entre les quartiers</dd></dl>
+ <p>Les fanions rouges signalent les passages à risque. Les gobelins peuvent surgir quand tu avances. En combat, les cases turquoise indiquent où marcher. Après le combat, ton équipe reprend sa route.</p>
+ </div></section></div>
+ <div id="rueAnnonce" hidden><div class="cartouche"><small id="rueSurtitre"></small><strong id="rueTitreCombat"></strong><p id="rueDetail"></p><span id="rueAttente" role="status" hidden>Préparation du combat…</span></div></div>
+ <div id="rueChargement"><small>Brise-Lames</small><strong>Port-à-Faux</strong><span id="rueMessage">On ouvre les portes du Fanal…</span><progress id="rueProgres" max="4" value="1"></progress></div>
+</section>
+<section id="menuPort" class="racine" aria-label="Menu principal" hidden><div class="poteau">
+ <div class="enseigneBois" id="menuEnseigne"><div><h1>Brise-Lames</h1></div></div>
+ <p id="menuRubrique" hidden></p><nav id="menuPanneaux" aria-label="Menu"></nav></div><span id="menuPied">Un jeu de Clément et Victor<small>Ville, quartiers et gobelins : Victor · Voix de Rouille : elevenlabs.io</small></span></section>
+<div id="filmPort" hidden></div>
+<div id="ruePause" hidden><strong id="rueArene"></strong><button id="rueSortie">Se replier</button></div>
+<div id="rueResultat" hidden><section class="cartouche"><small id="rueIssue">Victoire</small><h2 id="rueTexte"></h2><p id="rueBilan"></p><button id="rueRetour">Reprendre la route</button></section></div>
 <main>
 <div id="distance" role="status" hidden></div><header><div class="row brand"><svg width="44" height="48" viewBox="0 0 44 48" fill="none" stroke="#ffce72" stroke-width="3"><path d="M7 32Q12 28 12 17Q12 7 22 7T32 17Q32 26 38 32ZM17 36Q22 45 27 36M22 7V2M14 24H30M3 16L7 18M37 18L41 16"/></svg><div><h1>BRISE-LAMES</h1><select id="difficulty" aria-label="Mode de jeu et difficulté" title="Changer de mode sans recommencer"></select></div></div><nav id="order" aria-label="Ordre de jeu"></nav>
 <div class="row"><button id="setup" title="Nouveau match" aria-label="Nouveau match">⚔ Nouveau match</button><button id="abandon" title="Abandonner le combat" aria-label="Abandonner le combat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 22V3"/><path d="M5 4q4-3 8 0t7 0v9q-3 3-7 0t-8 0z" fill="currentColor"/></svg></button><button id="help" aria-label="Règles" title="Règles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 16v2"/></svg></button><button id="avis" title="Donner mon avis" aria-label="Donner mon avis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg></button><button id="volume" aria-label="Musique, bruitages et répliques" title="Musique, bruitages et répliques"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><button id="reset" title="Nouveau match" aria-label="Nouveau match"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 3v7h7"/></svg></button></div></header>
@@ -327,7 +382,6 @@ header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient
 <div id="rates" role="group" aria-label="Vitesse de lecture"><button data-rate="0.5">×0,5</button><button data-rate="1">×1</button><button data-rate="2">×2</button><button data-rate="4">×4</button></div>
 </div></footer>
 </main><section id="accueil" aria-label="Accueil" hidden></section><dialog id="modal"></dialog>
-<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=35"></script><script src="fiches.js?v=35"></script><script src="anime.js?v=35"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=35"></script><script src="combat.js?v=35"></script><script src="sorts.js?v=35"></script><script src="ia.js?v=35"></script><script src="reparties.js?v=35"></script><script src="labo-local.js?v=35"></script><script src="exemples.js?v=35"></script><script src="paysage.js?v=35"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=35"></script><script src="placement.js?v=35"></script><script src="pose.js?v=35"></script><script src="liaison.js?v=35"></script><script src="distance.js?v=35"></script><script src="accueil.js?v=35"></script><script src="jeu.js?v=35"></script></html>
+<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=36"></script><script src="fiches.js?v=36"></script><script src="anime.js?v=36"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=36"></script><script src="combat.js?v=36"></script><script src="sorts.js?v=36"></script><script src="ia.js?v=36"></script><script src="reparties.js?v=36"></script><script src="labo-local.js?v=36"></script><script src="exemples.js?v=36"></script><script src="paysage.js?v=36"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=36"></script><script src="placement.js?v=36"></script><script src="pose.js?v=36"></script><script src="liaison.js?v=36"></script><script src="distance.js?v=36"></script><script src="accueil.js?v=36"></script><script src="jeu.js?v=36"></script>
 <script>window.PAQUETS='vue3d/persos/'</script>
-<script src="vue3d/modeles.js?v=35"></script><script src="vue3d/bernard.js?v=35"></script><script src="vue3d/sons.js?v=35"></script><script src="vue3d/code.js?v=35c"></script>
-<script>(async()=>{const o=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=s=>new Response(new Blob([o(s)]).stream().pipeThrough(new DecompressionStream('gzip'))),u=(b,t)=>URL.createObjectURL(new Blob([b],{type:t}));try{const essaie=async(k,f)=>{try{await f()}catch(e){console.warn('Fichier abime : '+k)}};window.MODELES={};for(const k in window.M3D||{})await essaie(k,async()=>{MODELES[k]=u(await(await d(M3D[k])).arrayBuffer(),'model/gltf-binary')});window.SONS={};for(const k in window.S3D||{})await essaie(k,()=>{SONS[k]=u(o(S3D[k]),'audio/mpeg')});const m=await(await d(C3D)).json(),i={};for(const k in m)i[k]='data:text/javascript;charset=utf-8,'+encodeURIComponent(m[k]);const s=document.createElement('script');s.type='importmap';s.textContent=JSON.stringify({imports:i});document.head.append(s);const x=document.createElement('script');x.type='module';x.textContent="import 'm0-branche';";document.body.append(x);M3D=S3D=C3D=null}catch(e){console.error(e);alert('La vue 3D ne démarre pas dans ce navigateur. Essaie avec Chrome ou Edge.')}})()</script>
+<script src="rues/traces.js"></script><script src="rues/sommet.js"></script><script src="rues/pierre.js"></script><script src="vue3d/code.js?v=36"></script><script src="rues/port.js"></script><script src="rues/ouvrir.js"></script></html>

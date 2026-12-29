@@ -137,6 +137,7 @@ $('difficulty').onchange=()=>{
  level=Number($('difficulty').value);planned=null;mode='move';render();
 };
 function schedule(){
+ if(window.patrouille?.enRue){clearTimeout(timer);return}
  clearTimeout(timer);
  playback();
  if(Pose.actif())return;
@@ -153,6 +154,7 @@ function schedule(){
  if(!watching()||!paused)timer=setTimeout(runOpponent,(repit+(planned.moves?0:PAUSE.tour))/(watching()?rate:1));
 }
 async function runOpponent(single=false){
+ if(window.patrouille?.enRue)return
  if(watching()&&paused&&!single)return;
  if(!auto()||busy||!planned||Distance.enCombat())return;
  if($('modal').open||document.hidden||Accueil.ouvert()){timer=setTimeout(runOpponent,300);return}
@@ -181,7 +183,7 @@ function bot(u,attack=false){
  const top=(attack?[0,318,625,936]:[4,318,627,940])[row];
  return `<g transform="scale(${u.team?-1:1} 1)"><svg x="-39" y="-77" width="78" height="78" overflow="hidden" viewBox="${left} ${top} 309 310"><image href="${attack?'abordage':'equipage'}.png" width="1254" height="1254"/></svg></g>`;
 }
-const face=(u,w)=>`<svg width="${w}" height="${w}" viewBox="-30 -76 60 60" overflow="hidden">${bot(u)}</svg>`;
+const face=(u,w)=>u.team===1&&window.visagesVerts?`<img width="${w}" height="${w}" style="border-radius:50%" alt="Gobelin" src="${window.visagesVerts[u.id%3]}">`:`<svg width="${w}" height="${w}" viewBox="-30 -76 60 60" overflow="hidden">${bot(u)}</svg>`;
 const diamond='M0 -29L57 0 0 29 -57 0Z';
 const keg=`<g stroke="#281724" stroke-linejoin="round" stroke-width="3"><ellipse rx="33" ry="14" cy="-2" fill="#291925" opacity=".56" stroke="none"/><path fill="#98502a" d="M-23 -50Q-32 -28 -23 -5Q0 13 23 -5Q32 -28 23 -50Z"/><path d="M-12 -46Q-18 -24 -11 0M5 -46L6 2M17 -46L16 -2" fill="none" stroke="#572d22"/><path fill="#849497" d="M-26 -41Q0 -24 26 -41L27 -34Q0 -16 -27 -34ZM-27 -20Q0 -3 27 -20L26 -13Q0 5 -26 -13Z"/><ellipse rx="23" ry="10" cy="-51" fill="#f3b859"/><ellipse rx="17" ry="6" cy="-51" fill="#a86732" stroke="#67342a" stroke-width="2"/><path d="M-12 -50L10 -54" stroke="#67342a" stroke-width="2"/></g>`;
 const post=`<g stroke="#313044" stroke-width="2.5"><path fill="#4a4659" d="M-33 -10V3L0 19 33 3V-10Z"/><path fill="#a4a19b" d="M-33 -10L0 -26 33 -10 0 6Z"/><path fill="#b98554" d="M-20 -9L-16 -52 -2 -69 17 -56 21 -10 0 0Z"/><path fill="#f5ca87" d="M-20 -9L-16 -52 -2 -69 1 -1Z"/><path fill="#ffe7b0" d="M-16 -52L-2 -69 17 -56 0 -46Z"/><path fill="none" class="rune17" stroke="#095367" stroke-width="4" stroke-linecap="round" d="M-4 -28c-12 -17 21 -20 14 -1q-2 7 -12 8l-1 6M-5 -29q8 6 9 -3"/><path fill="#6ba141" d="M-32 -6L-33 -20 -22 -12 -17 -23 -11 -7 -23 -3Z"/></g>`;
@@ -476,7 +478,7 @@ function render(note){
  $('arena').innerHTML='';
  $('sea').dataset.map=s.map;
  $('reliefLabels').hidden=s.flat;
- document.querySelector('#round small').textContent=maps[s.map].name+(s.flat?' · Plat':' · '+Combat.options.bonus+(Combat.options.step?'⁺':''));
+ document.querySelector('#round small').textContent=window.patrouille?.quartierNom||maps[s.map].name;
  $('order').innerHTML=s.units.slice(0,s.count).map(u=>`<div class="medal ${u===a?'selected':''} ${!u.hp?'dead':''}" style="--team:${colors[u.team]}" title="${teams[u.team]} • ${Combat.unitName(u)} • ${u.hp} PV • ${worn(u)} • ${Combat.elements[u.rune]} • Passif ${passif(u.role).nom} : ${passif(u.role).effet}">${face(u,42)}</div>`).join('');
  $('order').classList.toggle('many',s.count>7);
  $('num').textContent='Manche '+s.round;
@@ -603,6 +605,7 @@ async function execute(n,p,cpu=false,rollValue){
   }
   const quip=Reparties.check(old,s,n);
   if(Accueil.apres(n));
+  else if(s.winner!==null&&window.patrouille?.enCombat){window.patrouille.fin(s.winner)}
   else if(s.winner!==null){if(!replay)record();dialog(s.winner===2?'Match nul':'Victoire · '+teams[s.winner],quip+'<p>Fin du duel à la manche '+s.round+'.</p>','Nouveau match',true);Accueil.fin()}
   Son.after(a,n,hit,s.events);
   if(s.winner!==null)Son.finish();
@@ -859,7 +862,8 @@ function bindLab(read){
   s=Combat.duel(example.map,parties,example.key);Reparties.reset(s);mode='move';modal.close();Son.start(true);render();
  };
 }
-function atelier(fresh=false,initial=level){
+// ville : { equipe, rendre } quand la promenade ouvre l'écran pour la seule équipe du joueur.
+function atelier(fresh=false,initial=level,ville=null){
  const {gear,elements,fees,price,budget,limit,stats,skill,slots,allowed}=Combat;
  const money=n=>n.toLocaleString('fr-FR');
  let choice=initial,t=0,i=0,draft=fresh?[[],[]]:structuredClone(parties);
@@ -888,9 +892,10 @@ function atelier(fresh=false,initial=level){
  <details id="history"><summary>Historique local · ${history.length} duels · Turquoise ${tally(0)} V · Corail ${tally(1)} V · Nuls ${tally(2)}</summary></details>`,'Lancer le duel');
  bindLab(()=>({draft,arena:Number($('mapChoice').value),levels:[0,1].map(n=>Number($('bot'+n).value))}));
  // À distance, chacun ne compose que son équipe ; le lieu est déjà choisi.
- const seulement=Distance.salon()?Distance.camp():null;
+ const seulement=ville?0:Distance.salon()?Distance.camp():null;
  if(seulement!==null){
   draft=ready();t=seulement;choice=0;
+  if(ville)draft[0]=structuredClone(ville.equipe);
   for(const id of ['opponent','laboratory','history','randomFoe','sample','pack','special','duel','swap','zero'])$(id).style.display='none';
   $('mapChoice').parentElement.style.display='none';$('team'+(1-t)).parentElement.style.display='none';$('verifyTeam'+t).style.display='none';
   $('workshop').classList.add('seul');
@@ -963,7 +968,7 @@ function atelier(fresh=false,initial=level){
   }
   edit();
   $('new').disabled=!!errors.length;
-  $('details').textContent=[note,errors.join(' / ')].filter(Boolean).join(' · ')||'Pile ou face au début, puis chaque équipe place ses héros. L’ordre de pose est l’ordre de jeu.';
+  $('details').textContent=[note,errors.join(' / ')].filter(Boolean).join(' · ')||(ville?'Le premier héros marche devant. Ton équipe est gardée pour la prochaine fois.':'')||'Pile ou face au début, puis chaque équipe place ses héros. L’ordre de pose est l’ordre de jeu.';
   $('details').classList.toggle('warn',!!errors.length);
  }
  Array.from($('opponent').children).forEach((btn,j)=>btn.onclick=()=>{choice=j;refresh()});
@@ -1007,6 +1012,7 @@ function atelier(fresh=false,initial=level){
  $('swap').onclick=()=>{draft.reverse();t=1-t;refresh('Camps inversés.')};
  $('sample').onclick=()=>{draft=ready();t=i=0;refresh()};
  $('new').onclick=()=>{
+  if(ville){$('modal').close();ville.rendre(draft[0]);return}
   if(seulement!==null){$('modal').close();Distance.choisi(draft[seulement]);return}
   const carte=Number($('mapChoice').value);
   if(choice===4)bots=[0,1].map(n=>Number($('bot'+n).value));

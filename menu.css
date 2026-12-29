@@ -1,0 +1,60 @@
+/* V36 : panneaux de bois, corde et laiton. Sert au menu de la ville et aux pages du duel. */
+:root{--encre:#2a1407;--bois1:#a8662f;--bois2:#7c4519;--bois3:#5d3011;--creme:#fff1cf;--laiton:#ffc956}
+#filmPort{position:fixed;inset:0;z-index:120;background:#000}#filmPort iframe{border:0;width:100%;height:100%;display:block}
+#filmPort[hidden],#menuPort[hidden],#menuPort [hidden]{display:none!important}
+#rueCommencer{font:italic 700 24px/1.2 Georgia,serif!important;color:#301e0a!important;background:linear-gradient(#fff0a3,#ffc956 45%,#e09227)!important;border:3px solid var(--encre)!important;border-radius:12px;padding:14px 30px!important;margin-top:16px;cursor:pointer;box-shadow:0 5px 0 #6b3a10,0 10px 22px #0009!important;animation:appel 1.9s ease-in-out infinite}
+@keyframes appel{50%{transform:translateY(-4px)}}
+#menuPort{position:fixed;inset:0;z-index:62;overflow:auto;background:linear-gradient(90deg,#06202ca8 0,#06202c55 34%,transparent 58%);color:var(--creme);scrollbar-width:none}
+.poteau{position:relative;width:min(430px,92vw);min-height:100%;box-sizing:border-box;margin-left:clamp(10px,5vw,90px);padding:clamp(16px,5vh,54px) 0 0;display:flex;flex-direction:column}
+.poteau::before{content:"";position:absolute;left:52px;top:clamp(56px,11vh,110px);bottom:-10px;width:34px;border:4px solid var(--encre);border-radius:7px 9px 0 0;background:repeating-linear-gradient(90deg,transparent 0 7px,#4a250c55 7px 9px),linear-gradient(90deg,#8e5423,#a8662f 32%,#5d3011);box-shadow:7px 0 12px #0006}
+.poteau::after{content:"";position:absolute;left:46px;bottom:26px;width:54px;height:40px;border-radius:9px;border:3px solid var(--encre);background:repeating-linear-gradient(172deg,#e3c188 0 7px,#8d642f 7px 10px)}
+.enseigneBois{position:relative;z-index:1;text-align:left;margin:0 0 clamp(8px,2vh,20px) 4px;filter:drop-shadow(0 7px 9px #0008)}
+.enseigneBois .bois{position:absolute;inset:0;width:100%;height:100%}.enseigneBois div{position:relative;padding:20px 26px 22px 46px}
+#menuPort h1{font:italic 700 clamp(38px,3.6vw,54px)/1 Georgia,serif;color:var(--laiton);margin:0;letter-spacing:-1px;white-space:nowrap;text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre),0 6px 0 var(--encre)}
+#menuRubrique{position:relative;z-index:1;align-self:flex-start;margin:0 0 8px 104px;font:italic 700 25px/1.1 Georgia,serif;color:var(--creme);text-shadow:0 2px 0 var(--encre),0 0 9px #000}
+#menuPort #menuPanneaux{margin:0;width:100%;left:0;position:relative;z-index:1;display:grid;gap:clamp(5px,1.4vh,13px);padding-bottom:26px}
+.bois .fond{fill:var(--bois1);stroke:var(--encre);stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.bois .veine{fill:none;stroke:var(--bois3);stroke-width:2;opacity:.5;vector-effect:non-scaling-stroke}
+.bois .jour{stroke:#ffd9a0;stroke-width:3;opacity:.5;vector-effect:non-scaling-stroke}.bois .clou{fill:#ffcf6b;stroke:var(--encre);stroke-width:2}
+.panneau{position:relative;display:flex;align-items:center;gap:15px;width:100%;min-height:clamp(58px,10.4vh,88px);padding:9px 54px 11px 46px;box-sizing:border-box;background:none;border:0;color:var(--creme);text-align:left;cursor:pointer;font:inherit;transform:rotate(var(--biais));transform-origin:69px 50%;transition:transform .22s cubic-bezier(.3,1.7,.5,1),filter .15s;filter:drop-shadow(0 6px 6px #0007);animation:accroche .45s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--rang)*65ms)}
+@keyframes accroche{from{opacity:0;transform:rotate(-13deg) translateX(-34px)}}
+.panneau,.panneau:hover,.panneau:focus-visible{box-shadow:none!important;background:none!important;border:0!important;text-transform:none;letter-spacing:0}
+.panneau .bois{position:absolute;inset:0;width:100%;height:100%}
+.panneau .embleme{position:relative;flex:none;width:42px;height:42px;fill:none;stroke:var(--laiton);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 var(--encre))}
+.mots{position:relative;display:block;min-width:0}.mots b{display:block;font:italic 700 clamp(22px,2vw,28px)/1.12 Georgia,serif;text-shadow:0 2px 0 var(--encre),0 0 4px #3b1c08}
+.mots small{display:block;font:600 14px/1.3 "Segoe UI",sans-serif;color:#ffe9bd;text-shadow:0 1px 2px var(--encre),0 0 3px var(--encre);margin-top:2px}
+.panneau:hover,.panneau:focus-visible{transform:rotate(calc(var(--biais)*-1)) translateX(13px);outline:none}
+.panneau:hover .fond,.panneau:focus-visible .fond{fill:#c67d3c}.panneau:focus-visible .fond{stroke:#fff3c4}
+.panneau:active{transform:translateX(6px) scale(.985)}
+.panneau.or .fond{fill:#1c6c74}.panneau.or .veine{stroke:#0b3b44}.panneau.or .jour{stroke:#8ef0e0}.panneau.or:hover .fond,.panneau.or:focus-visible .fond{fill:#268993}
+.panneau.petit{width:62%;min-height:52px;padding:6px 20px 8px 40px}.panneau.petit .embleme{width:27px;height:27px}.panneau.petit b{font-size:20px}
+.panneau.sur .fond{fill:#a33324}
+#menuPied{position:fixed;right:22px;bottom:16px;font:italic 15px Georgia,serif;color:#fff4db;text-shadow:0 1px 4px #000,0 0 10px #000}
+#ronde #rueMenu{position:absolute;top:42px;left:-42px;border-radius:50%;border:1px solid #ffd283;background:var(--nuit);width:32px;height:32px;font:bold 17px/1 "Segoe UI",sans-serif;color:var(--or);box-shadow:0 0 0 2px #092330b5}
+@media(max-aspect-ratio:1/1){#menuPort{background:linear-gradient(#06202c66,#06202c22 40%,#06202c88)}.poteau{margin-inline:auto}#menuPied{left:0;right:0;bottom:8px;text-align:center}}
+@media(max-height:520px){#menuPort{background:linear-gradient(90deg,#06202cc0,#06202c44 80%)}.poteau{width:min(620px,94vw)}#menuPanneaux{grid-template-columns:1fr 1fr}.enseigneBois{width:330px}.enseigneBois div{padding:9px 20px 12px 38px}#menuPort h1{font-size:34px}#menuRubrique{margin:0 0 4px 104px}.panneau{min-height:56px;padding-left:34px}.poteau::before,.poteau::after{display:none}.mots b{font-size:19px}.mots small{font-size:12px}.panneau .embleme{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.panneau,#rueCommencer{animation:none;transition:none}}
+
+/* Les pages du duel : memes planches */
+html.duel #accueil{background:linear-gradient(#06202ccc,#06202c99 40%,#06202cd9)}
+html.duel #accueil button{color:var(--creme);border:3px solid var(--encre);border-radius:9px 13px 8px 12px;background:repeating-linear-gradient(178.4deg,transparent 0 13px,#4a250c47 13px 15px),linear-gradient(#b8743a,#8a4f20 60%,#74400f);box-shadow:inset 0 2px 0 #ffd9a066,0 5px 0 #3d1f0a,0 9px 14px #0007;text-shadow:0 1px 2px var(--encre),0 0 3px var(--encre);transition:transform .15s}
+html.duel #accueil button:hover,html.duel #accueil button:focus-visible{transform:translateY(-3px);border-color:#ffe6a6;background:repeating-linear-gradient(178.4deg,transparent 0 13px,#4a250c3a 13px 15px),linear-gradient(#cf8848,#a3632c 60%,#8a4f20)}
+html.duel #accueil button.primary{color:var(--creme);background:repeating-linear-gradient(178.4deg,transparent 0 13px,#0b3b4455 13px 15px),linear-gradient(#2a8d97,#1c6c74 60%,#14525a)}
+html.duel #accueil .carte b{font:italic 700 20px/1.2 Georgia,serif;color:#ffe2a0}html.duel #accueil .carte span{color:#fff1d6}
+html.duel #accueil .carte img{border:2px solid var(--encre)}html.duel #accueil h2{color:var(--laiton);text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre),0 5px 0 var(--encre)}
+html.duel #accueil button{text-transform:none;letter-spacing:0}
+html.duel .cartes:has(>:nth-child(3):last-child):not(.lieux){grid-template-columns:repeat(3,minmax(0,1fr));width:min(860px,100%)}
+@media(max-width:710px){html.duel .cartes:has(>:nth-child(3):last-child):not(.lieux){grid-template-columns:1fr}}
+.mouette{position:fixed;left:0;pointer-events:none;animation:planer var(--d) linear var(--r) infinite}.mouette svg{display:block;width:100%;fill:#fff;stroke:#17384a;stroke-width:2.4;animation:battre 1.3s ease-in-out infinite alternate}
+@keyframes planer{from{transform:translate(-8vw,0)}50%{transform:translate(52vw,-22px)}to{transform:translate(108vw,14px)}}
+@keyframes battre{0%,45%{transform:scaleY(1)}to{transform:scaleY(.45)}}
+@media(prefers-reduced-motion:reduce){.mouette{display:none}}
+.mots small,html.duel #accueil small{text-transform:none!important;letter-spacing:0!important;font-size:14px}
+/* Les fenetres : fond uni pour bien lire, cadre en bois et clous de laiton */
+html #modal{border:13px solid transparent;border-radius:16px;
+ background:radial-gradient(circle at 7px 7px,#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,radial-gradient(circle at calc(100% - 7px) 7px,#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,radial-gradient(circle at 7px calc(100% - 7px),#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,linear-gradient(#123140,#0a2230) padding-box,repeating-linear-gradient(178deg,transparent 0 9px,#4a250c55 9px 11px) border-box,linear-gradient(#b8743a,#7c4519) border-box;
+ box-shadow:0 0 0 3px #2a1407,0 18px 40px #000a}
+html #modal::backdrop{background:#06202c8c;backdrop-filter:blur(2px)}
+#menuPied{text-align:right}#menuPied small{display:block;font:600 12px/1.4 "Segoe UI",sans-serif;text-transform:none;letter-spacing:0}
+@media(max-aspect-ratio:1/1){#menuPied{text-align:center}}
+@media(max-height:520px){#menuPied{bottom:5px;font-size:13px}#menuPied small{font-size:11px}}

@@ -1,4 +1,4 @@
-/* Brise-Lames, version 3D : l'image remplit la fenetre, l'interface flotte dessus. */
+/* Brise-Lames, version 3D : l'image remplit la fenetre, l'interface de Clement flotte dessus. */
 main{position:relative;background:#0b2230}
 #toile3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:none}
 main>header,main>footer{position:relative}
