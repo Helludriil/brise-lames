@@ -1,0 +1,111 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bernard, avant la ville (voix : elevenlabs.io)</title><script src="../plein-ecran.js"></script><script src="../bureau.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;background:#000;overflow:hidden;font:20px/1.35 "Segoe UI",sans-serif;color:#fff4db}
+#scene{position:absolute;inset:0 0 118px}#scene canvas{width:100%;height:100%;display:block}
+#texte{position:absolute;left:0;right:0;bottom:0;height:118px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 190px;font:italic clamp(18px,2.3vw,30px)/1.3 Georgia,serif}
+#titre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#071722b0;padding:20px}
+[hidden]{display:none!important}h1{font:italic bold clamp(34px,6vw,76px)/1.1 Georgia,serif;color:#ffe6a6;margin:0 0 12px}
+button{font:600 18px "Segoe UI",sans-serif;padding:12px 24px;border:0;border-radius:9px;background:#ffc956;color:#301e0a;cursor:pointer}button:focus-visible{outline:3px solid #fff}
+#go{margin-top:22px}#boutons{position:absolute;right:18px;bottom:38px;display:flex;gap:8px}#boutons button{font-size:15px;padding:10px 15px}#pause{background:#1d3a49;color:#fff4db}
+/* Telephone debout : l'image entiere au milieu, les sous-titres dessous, les boutons en bas */
+@media(max-aspect-ratio:1/1){#scene{inset:auto 0;top:calc(42vh - 33.35vw);top:calc(42dvh - 33.35vw);height:66.7vw}
+#texte{top:calc(42vh + 33.35vw + 10px);top:calc(42dvh + 33.35vw + 10px);bottom:auto;height:120px;padding:0 18px;align-items:flex-start;font-size:21px}
+#boutons{left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));justify-content:center}#boutons button{font-size:17px;padding:13px 18px}}
+/* Telephone couche : plus de place pour l'image */
+@media(max-height:520px) and (min-aspect-ratio:1/1){#scene{inset:0 0 58px}#texte{height:58px;padding:0 270px 0 14px;font-size:16px;line-height:1.2}#boutons{right:10px;bottom:9px;gap:6px}#boutons button{font-size:14px;padding:9px 11px}}
+#son{background:#1d3a49;color:#fff4db}#sonDepart{margin-top:16px;background:#0d2c3add;color:#fff4db;border:2px solid #ffc95699;font-size:15px;padding:8px 16px}
+#son svg,#sonDepart svg{width:19px;height:19px;vertical-align:-4px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+/* L'écran de départ : la ville sur le dos de Bernard, qui respire lentement ; le titre dans le ciel, le bouton sur l'eau */
+.depart #scene,.depart #texte{visibility:hidden}
+.depart #titre{justify-content:flex-start;padding:0;background:none;overflow:hidden}
+.depart #titre::before{content:"";position:absolute;inset:0;z-index:-1;background:#1f86c4 url(../interface/large.webp) 50% 100%/cover}
+@keyframes souffle{to{transform:scale(1.045)}}
+.depart h1,.depart #titre>div{align-self:flex-start;text-align:left;margin-left:clamp(18px,4.4vw,96px)}
+.depart h1{margin-top:clamp(20px,5.4vh,64px);margin-bottom:0;font-size:clamp(46px,6.6vw,104px);line-height:1;letter-spacing:-.02em;color:#ffcf5c;text-shadow:-2px -2px 0 #2a1407,2px -2px 0 #2a1407,-2px 2px 0 #2a1407,2px 2px 0 #2a1407,0 7px 0 #2a1407,0 14px 26px #0008}
+.depart #titre>div{margin-top:18px;padding-left:4px;font:600 clamp(16px,1.35vw,22px)/1.3 "Segoe UI",sans-serif;text-shadow:0 2px 6px #04202c}
+.depart #go{margin-top:auto;font:italic 700 26px/1.2 Georgia,serif;color:#fff3d6;background:none;border:12px solid;border-width:12px 38px;border-image:url(../interface/ruban-cire.webp) 24 60 fill/12px 38px stretch;border-radius:0;padding:6px 14px;box-shadow:none;animation:appel 1.9s ease-in-out infinite}
+@keyframes appel{50%{transform:translateY(-4px)}}
+.depart #go:hover{filter:brightness(1.08)}.depart #sonDepart{margin-bottom:clamp(22px,6vh,64px)}
+@media(min-aspect-ratio:13/10){.depart #go,.depart #sonDepart{align-self:flex-start;margin-left:clamp(18px,4.4vw,96px)}.depart #go{margin-top:clamp(22px,5vh,46px)}.depart #sonDepart{margin-bottom:0}}
+@media(max-aspect-ratio:13/10){.depart #titre::before{background-position:33% 4%}.depart #go{white-space:nowrap;font-size:clamp(19px,5.6vw,26px);padding:14px clamp(18px,7vw,34px)}}
+@media(prefers-reduced-motion:reduce){.depart #titre::before,.depart #go{animation:none}}
+.bureau :is(#titre>*,#boutons,#texte){zoom:var(--ui)}.bureau #scene{bottom:calc(118px*var(--ui))}
+</style>
+<div id="scene"><canvas></canvas></div><div id="texte" aria-live="polite"></div>
+<div id="titre"><h1>Bernard, avant la ville</h1><div>Raconté par Rouille, serveur à la taverne</div><button id="go">Regarder le film</button><button id="sonDepart" aria-pressed="true">Son activé</button></div>
+<div id="boutons" hidden><button id="son" aria-pressed="true">Son</button><button id="pause">Pause</button><button id="passer">Passer</button></div>
+<script>
+"use strict";
+// Un plan : d durée, de et a cadres [centre x, centre y, zoom], v morceaux de voix [début, fichier], t sous-titres [début, fin, phrase], s sons [moment, nom, volume].
+const PLANS=[
+ {d:6.8,de:[.63,.46,2.1],a:[.5,.42,1],v:[[.9,'01']],t:[[.9,4.5,'Bon. Bernard, au début… il était petit.'],[4.8,6.5,'Sa coquille, non.']]},
+ {d:6,de:[.32,.62,1.9],a:[.5,.45,1],v:[[.7,'02']],t:[[.7,3.3,'Alors il a grandi. Et puis il a fait une sieste.'],[3.4,5.6,'Onze ans.']],s:[[.2,'mouette',.25]]},
+ {d:7.4,de:[.5,.5,1],a:[.4,.45,1.3],v:[[.6,'03']],t:[[.6,4.2,'Un jour, un bateau arrive. La capitaine crie : « Terre en vue ! »'],[4.4,6.5,'La terre, elle ronflait.']],s:[[6.75,'fer',.7]],choc:6.75},
+ {d:8.6,de:[.36,.34,1.4],a:[.5,.42,1.03],v:[[.7,'04']],t:[[.7,3.8,'« Je découvre cette île ! » Avec un caleçon pour drapeau.'],[3.9,6.3,'Le cuisinier lui dit : « On l’a percutée, capitaine. »'],[6.4,8.2,'« Avec élan. »']]},
+ {d:7.8,de:[.5,.5,1],a:[.38,.42,1.35],v:[[.6,'05']],t:[[.6,2.7,'Le gars des cartes, lui, il devenait fou.'],[2.9,7.2,'Hier, la montagne était à gauche. Aujourd’hui… c’est une autre montagne.']]},
+ {d:7.6,de:[.6,.3,1.9],a:[.5,.5,1],v:[[.5,'06a'],[4.4,'06b']],t:[[.5,2.7,'Et puis la petite a sonné la cloche.'],[4.4,6.9,'Et là… l’île s’est levée.']],s:[[2.5,'cloche',.6],[5.2,'pas',.7],[5.8,'pas',.7]],choc:5.2},
+ {d:5.2,de:[.25,.5,1.6],a:[.5,.5,1],v:[[.7,'07']],t:[[.7,2.1,'« Que personne ne bouge ! »'],[2.2,4.8,'Oui. Allez dire ça à l’île.']]},
+ {d:8.6,de:[.5,.5,1],a:[.45,.45,1.4],v:[[.7,'08']],t:[[.7,3.7,'Après, y a eu des gobelins. Bon. Des cousins.'],[3.8,8.2,'Ils ont vu la coquille, ils ont cru que c’était une vis. La plus grande vis du monde.']]},
+ {d:5.6,de:[.5,.45,1.25],a:[.5,.5,1],v:[[.6,'09']],t:[[.6,3.2,'Ils ont tiré dessus toute la nuit. Et elle a tourné !'],[3.3,5.2,'Eux aussi.']],s:[[.2,'fer',.6]],choc:.2,tangue:1},
+ {d:10.4,de:[.5,.42,1.6],a:[.56,.44,1.3],v:[[.8,'10a'],[7.4,'10b']],t:[[.8,3.2,'La petite, elle, lui a donné une fleur.'],[3.3,6.2,'Elle a demandé : « Ça te dérange, si on reste ? »'],[7.4,9.8,'Bernard a réfléchi.']]},
+ {d:13,de:[.3,.55,2.6],a:[.5,.5,1],v:[[.8,'11a'],[6.6,'11b']],t:[[.8,3.7,'Depuis, on a construit toute une ville sur son dos.'],[3.8,5.8,'Il a toujours pas répondu.'],[6.6,9.4,'Mais il a gardé la fleur.']],s:[[9.2,'cloche',.5]]}
+];
+const $=q=>document.querySelector(q),cv=$('canvas'),x=cv.getContext('2d'),total=PLANS.reduce((a,p)=>a+p.d,0),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const images=PLANS.map((_,i)=>{const m=new Image();m.src='images/plan-'+String(i+1).padStart(2,'0')+'.jpg';return m}),sons={},voix={};
+for(const [n,e] of [['cloche','wav'],['mouette','wav'],['fer','mp3'],['pas','mp3'],['mer','wav'],['taverne','mp3']])sons[n]=new Audio('sons/'+n+'.'+e);
+for(const p of PLANS)for(const [,f] of p.v){voix[f]=new Audio('voix/'+f+'.mp3');voix[f].preload='auto'}
+sons.mer.loop=sons.taverne.loop=true;
+const doux=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
+const mode=(location.hash||location.search).slice(1),dansLeJeu=/^(jeu|debut)$/.test(mode)&&parent!==window,debut=mode==='debut';
+// Le clic de depart se fait dans cette page : c'est lui qui autorise le navigateur a jouer le son.
+let muet=false;
+function reglerSon(m){muet=m;for(const a of [...Object.values(sons),...Object.values(voix)])a.muted=m;const icone='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z'+(m?'M17 9l5 6m0-6-5 6':'M16 8.500q3 3.500 0 7M19 5.500q6 6.500 0 13')+'"/></svg>';$('#son').innerHTML=icone+(m?'Muet':'Son');$('#sonDepart').innerHTML=icone+(m?'Son coupé':'Son activé');for(const b of ['#son','#sonDepart'])$(b).setAttribute('aria-pressed',!m)}
+let t=0,avant=0,joue=false,vu='',faits=new Set(),parle=null,fond=1;
+function montrer(){
+ let n=0,q=t;while(n<PLANS.length-1&&q>=PLANS[n].d)q-=PLANS[n++].d;
+ const p=PLANS[n],m=images[n],D=Math.min(devicePixelRatio||1,2),L=Math.round(cv.clientWidth*D),A=Math.round(cv.clientHeight*D),f=calme?1:doux(q/p.d),v=i=>p.de[i]+(p.a[i]-p.de[i])*f;
+ if(cv.width!==L||cv.height!==A){cv.width=L;cv.height=A}
+ x.fillStyle='#000';x.fillRect(0,0,L,A);
+ if(m.naturalWidth){
+  const W=m.naturalWidth,H=m.naturalHeight,g=Math.max(L/W,A/H),e=Math.min(L/W,A/H),petit=innerWidth<innerHeight||innerHeight<520;
+  // Petit ecran : on part de l'image entiere et on zoome a peine, sinon les bords sont coupes.
+  const k=(petit?e*(1+(v(2)-1)*.12):g*v(2))*(p.tangue?(petit?1.04:1.12):1);
+  let cx=v(0)*W,cy=v(1)*H;cx=L/k>=W?W/2:Math.min(W-L/2/k,Math.max(L/2/k,cx));cy=A/k>=H?H/2:Math.min(H-A/2/k,Math.max(A/2/k,cy));
+  const c=q-p.choc;x.save();x.translate(L/2,A/2);
+  if(!calme){if(c>0&&c<.7)x.translate(10*D*Math.sin(c*70)*(.7-c),14*D*Math.sin(c*83)*(.7-c));x.rotate(p.tangue?.045*Math.sin(q*3):0)}
+  x.scale(k,k);x.drawImage(m,-cx,-cy);x.restore();
+ }
+ x.fillStyle='rgba(0,0,0,'+(1-doux(Math.min(q/.4,(p.d-q)/.4,1)))+')';x.fillRect(0,0,L,A);
+ const r=p.t.find(z=>q>=z[0]&&q<z[1]),cle=r?n+'/'+r[0]:'';
+ if(cle!==vu){vu=cle;$('#texte').textContent=r?r[2]:''}
+ if(!joue)return;
+ for(const z of p.s||[]){const id=n+'/'+z[0];if(q>=z[0]&&!faits.has(id)){faits.add(id);const a=sons[z[1]].cloneNode();a.volume=z[2];a.muted=muet;a.play().catch(()=>{})}}
+ for(const [z,f] of p.v)if(q>=z&&!faits.has(f)){faits.add(f);parle=voix[f];parle.currentTime=0;parle.play().catch(()=>{})}
+ // La mer et la musique baissent quand Rouille parle.
+ fond+=((parle&&!parle.paused&&!parle.ended?.4:1)-fond)*.08;sons.mer.volume=.2*fond;sons.taverne.volume=.15*fond;
+}
+function ambiance(oui){
+ for(const n of ['mer','taverne'])oui?sons[n].play().catch(()=>{}):sons[n].pause();
+ if(parle&&!parle.ended)oui?parle.play().catch(()=>{}):parle.pause();
+ $('#pause').textContent=oui?'Pause':'Reprendre'}
+function image(now){if(!joue)return;t+=Math.min(.1,(now-avant)/1000);avant=now;if(t>=total){fin();return}montrer();requestAnimationFrame(image)}
+function lancer(){joue=true;avant=performance.now();ambiance(true);requestAnimationFrame(image)}
+function fin(){
+ joue=false;ambiance(false);parle=null;$('#texte').textContent='';$('#boutons').hidden=true;
+ $('h1').textContent='Fin';$('#titre div').textContent='Personne n’a demandé son avis à Bernard.';$('#go').textContent='Revoir le film';document.body.classList.remove('depart');$('#titre').hidden=false;$('#go').focus();
+ if(dansLeJeu)parent.postMessage('film-fini','*');
+}
+$('#go').onclick=()=>{t=0;faits.clear();vu='';parle=null;document.body.classList.remove('depart');$('#titre').hidden=true;$('#boutons').hidden=false;$('#passer').focus();lancer()};
+$('#pause').onclick=()=>{if(joue){joue=false;ambiance(false)}else lancer()};
+$('#passer').onclick=fin;
+for(const b of ['#son','#sonDepart'])$(b).onclick=()=>reglerSon(!muet);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#boutons').hidden)fin()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&joue)$('#pause').click()});
+addEventListener('resize',()=>{if(!joue)montrer()});
+window.film={get etat(){return{t,total,joue,parle:parle?.src.split('/').pop(),pos:parle?.currentTime,duree:parle?.duration,erreurs:[...Object.values(voix),...Object.values(sons)].filter(a=>a.error).length}},aller(s){joue=false;ambiance(false);$('#titre').hidden=true;t=s;montrer()},plans:PLANS,voix};
+if(dansLeJeu){parent.postMessage('film-pret','*');document.body.classList.add('depart');$('h1').textContent='Brise-Lames';$('#titre div').textContent='Port-à-Faux, sur le dos de Bernard';$('#go').textContent=debut?'Clique pour commencer':'Lancer le film';$('#go').focus()}
+reglerSon(false);
+// Dans le jeu, on vient de cliquer : le film part tout seul. Si le navigateur refuse le son, le bouton reste là
+const depart=images[0].decode().then(montrer,()=>{});
+if(dansLeJeu&&!debut)depart.then(()=>sons.mer.play()).then(()=>$('#go').click(),()=>{});
+</script></html>

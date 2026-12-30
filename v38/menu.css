@@ -1,0 +1,36 @@
+/* V36 : panneaux de bois, corde et laiton. Sert au menu de la ville et aux pages du duel. */
+:root{--encre:#2a1407;--bois1:#a8662f;--bois2:#7c4519;--bois3:#5d3011;--creme:#fff1cf;--laiton:#ffc956}
+#filmPort{position:fixed;inset:0;z-index:120;background:#000}#filmPort iframe{border:0;width:100%;height:100%;display:block}
+#filmPort[hidden],#menuPort[hidden],#menuPort [hidden]{display:none!important}
+#rueCommencer{font:italic 700 24px/1.2 Georgia,serif!important;color:#301e0a!important;background:linear-gradient(#fff0a3,#ffc956 45%,#e09227)!important;border:3px solid var(--encre)!important;border-radius:12px;padding:14px 30px!important;margin-top:16px;cursor:pointer;box-shadow:0 5px 0 #6b3a10,0 10px 22px #0009!important;animation:appel 1.9s ease-in-out infinite}
+@keyframes appel{50%{transform:translateY(-4px)}}
+#ronde :is(#rueMenu,#rueImage){position:absolute;top:42px;left:-42px;border-radius:50%;border:1px solid #ffd283;background:var(--nuit);width:32px;height:32px;font:bold 17px/1 "Segoe UI",sans-serif;color:var(--or);box-shadow:0 0 0 2px #092330b5}
+
+/* Les pages du duel : memes planches */
+html.duel #accueil{background:linear-gradient(#06202ccc,#06202c99 40%,#06202cd9)}
+html.duel #accueil button{color:var(--creme);border:3px solid var(--encre);border-radius:9px 13px 8px 12px;background:repeating-linear-gradient(178.4deg,transparent 0 13px,#4a250c47 13px 15px),linear-gradient(#b8743a,#8a4f20 60%,#74400f);box-shadow:inset 0 2px 0 #ffd9a066,0 5px 0 #3d1f0a,0 9px 14px #0007;text-shadow:0 1px 2px var(--encre),0 0 3px var(--encre);transition:transform .15s}
+html.duel #accueil button:hover,html.duel #accueil button:focus-visible{transform:translateY(-3px);border-color:#ffe6a6;background:repeating-linear-gradient(178.4deg,transparent 0 13px,#4a250c3a 13px 15px),linear-gradient(#cf8848,#a3632c 60%,#8a4f20)}
+html.duel #accueil button.primary{color:var(--creme);background:repeating-linear-gradient(178.4deg,transparent 0 13px,#0b3b4455 13px 15px),linear-gradient(#2a8d97,#1c6c74 60%,#14525a)}
+html.duel #accueil .carte b{font:italic 700 20px/1.2 Georgia,serif;color:#ffe2a0}html.duel #accueil .carte span{color:#fff1d6}
+html.duel #accueil .carte img{border:2px solid var(--encre)}html.duel #accueil h2{color:var(--laiton);text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre),0 5px 0 var(--encre)}
+html.duel #accueil button{text-transform:none;letter-spacing:0}
+html.duel .cartes:has(>:nth-child(3):last-child):not(.lieux){grid-template-columns:repeat(3,minmax(0,1fr));width:min(860px,100%)}
+@media(max-width:710px){html.duel .cartes:has(>:nth-child(3):last-child):not(.lieux){grid-template-columns:1fr}}
+.mouette{position:fixed;left:0;pointer-events:none;animation:planer var(--d) linear var(--r) infinite}.mouette svg{display:block;width:100%;fill:#fff;stroke:#17384a;stroke-width:2.4;animation:battre 1.3s ease-in-out infinite alternate}
+@keyframes planer{from{transform:translate(-8vw,0)}50%{transform:translate(52vw,-22px)}to{transform:translate(108vw,14px)}}
+@keyframes battre{0%,45%{transform:scaleY(1)}to{transform:scaleY(.45)}}
+@media(prefers-reduced-motion:reduce){.mouette{display:none}}
+html.duel #accueil small{text-transform:none!important;letter-spacing:0!important;font-size:14px}
+/* Les fenetres : fond uni pour bien lire, cadre en bois et clous de laiton */
+html #modal{border:13px solid transparent;border-radius:16px;
+ background:radial-gradient(circle at 7px 7px,#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,radial-gradient(circle at calc(100% - 7px) 7px,#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,radial-gradient(circle at 7px calc(100% - 7px),#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#ffcf6b 0 3px,#2a1407 3.4px 4.6px,transparent 5px) border-box,linear-gradient(#123140,#0a2230) padding-box,repeating-linear-gradient(178deg,transparent 0 9px,#4a250c55 9px 11px) border-box,linear-gradient(#b8743a,#7c4519) border-box;
+ box-shadow:0 0 0 3px #2a1407,0 18px 40px #000a}
+html #modal::backdrop{background:#06202c8c;backdrop-filter:blur(2px)}
+#ronde #rueImage{top:84px;left:-34px}
+@media(pointer:coarse){#ronde :is(#rueMenu,#rueImage){width:38px;height:38px}#ronde #rueImage{top:88px}}
+/* Telephone debout : l'aide reste sur la carte, elle cachait le nom du heros et « Fin du tour » */
+@media(max-aspect-ratio:4/5){main #sea:not(:has(#voirCarte:not([hidden]))) #hint{top:auto;bottom:6px}}
+/* Telephone couche : « Vue » et « 3D » passaient sous « Fin du tour » */
+@media(pointer:coarse) and (max-height:500px) and (min-aspect-ratio:5/4){main #sea:not(:has(#voirCarte:not([hidden]))) #outils3d{top:auto!important;bottom:8px!important;right:152px!important}#rueObjectif em{display:none}}
+#conseilEcran{position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;margin:auto;max-width:460px;display:flex;gap:12px;align-items:center;padding:12px 14px;color:#2a1407;background:linear-gradient(#fff3cf,#f3d9a0);border:3px solid #2a1407;border-radius:13px;box-shadow:0 7px 18px #0009;font:500 16px/1.35 "Segoe UI",sans-serif}
+#conseilEcran button{flex:none;min-height:44px;padding:8px 14px;font:700 16px "Segoe UI",sans-serif;color:#fff1cf;background:#1c6c74;border:2px solid #2a1407;border-radius:9px}

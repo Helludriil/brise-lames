@@ -1,0 +1,384 @@
+html.promenade,html.promenade body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden;background:#113a4c}
+html.promenade.chauffe body>main{position:relative;z-index:99;opacity:.004;pointer-events:none}
+html.promenade:not(.miseEnPlace):not(.chauffe) body>main,html.promenade body>#accueil,html:not(.promenade) #ronde:not(.raccord){display:none!important}
+#ronde.raccord{pointer-events:none}
+#ronde,#rueResultat,#ruePause{--or:#ffc664;--ivoire:#fff4d8;--nuit:#0a2e3a;--trait:#eeaf58b8;--f:Georgia,'Times New Roman',serif;color:var(--ivoire);font:600 14px/1.26 'Segoe UI',sans-serif;user-select:none;touch-action:none}
+#ronde #rueSon,#ronde #ruePasser{position:absolute;background:#0a2e3a;color:#ffdc91;box-shadow:0 2px 6px #041e2c70;border:1px solid #ffd283;border-radius:20px;z-index:69;display:flex;align-items:center;justify-content:center}
+#ronde #rueSon{width:32px;height:32px;right:calc(100% + 10px);top:41px}
+#ronde #rueSon[aria-pressed=true] #barreSon{display:none}
+#ronde #ruePasser{bottom:4%;right:4%;padding:10px 15px;gap:8px;font-size:13px}
+#ronde #ruePasser[hidden]{display:none}
+#ronde .rueChoix{display:flex;align-items:center;gap:9px;grid-column:1/-1;color:var(--or);margin-bottom:6px;cursor:pointer}
+#ronde .rueChoix input{accent-color:#ffc664;width:19px;height:19px}
+#ronde,#rueMasque,#rueAnnonce,#rueChargement,#rueResultat{position:fixed;inset:0;z-index:60}
+#ronde{overflow:hidden;background:#77beda;touch-action:manipulation}
+#rueVue,#rueStick,#rueBond{touch-action:none}
+#ruePanneau{touch-action:pan-y}
+#ronde [hidden],#rueResultat[hidden],#ruePause[hidden]{display:none!important}
+#rueVue{outline:none;width:100%;height:100%;display:block;cursor:grab;outline:none}
+#rueVue:active{cursor:grabbing}
+html:not(.bureau) body:has(#conseil:not([hidden])) #ruePause,body:has(#tuto:not([hidden])) #ruePause{display:none!important}
+#ronde button,#ruePause button,#rueResultat button{font:inherit;cursor:pointer;appearance:none;color:inherit;transition:filter .15s,background .15s;border:0;padding:0;background:none;box-shadow:none;text-shadow:none}
+#ronde button:hover,#ruePause button:hover,#rueResultat button:hover{filter:brightness(1.15);transform:none}
+#ronde button:focus-visible{outline:2px solid #fff4bb}
+#ronde .cartouche,#rueResultat .cartouche,#rueGuide,#ruePause{background:linear-gradient(110deg,#133f4bfa,#0a2634fa);box-shadow:0 0 0 2px #092330b5,0 6px 19px #071b2761,inset 0 0 0 3px #ffffff08;border:1px solid var(--trait);border-radius:13px}
+#ronde small,#rueResultat small{color:var(--or);display:block;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:2.4px}
+#rueLieu{position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:12px;padding:12px 25px 12px 14px;min-width:222px;pointer-events:none}
+#rueLieu .disque{width:46px;color:var(--or)}
+#rueLieu .disque svg{width:100%;display:block}
+#rueLieu strong{font:700 26px/1.18 var(--f);display:block;letter-spacing:-.7px;margin-top:3px}
+#rueDanger{position:absolute;top:94px;left:37px;padding:6px 12px;border:1px solid #e6c28670;background:#102e36ed;border-radius:0 0 8px 8px;font-size:12px;box-shadow:0 3px 4px #071b2730;pointer-events:none}
+#rueDanger i{display:inline-block;width:7px;height:7px;background:#95df93;border-radius:50%;margin-right:8px;vertical-align:1px}
+#rueDanger.risque{background:#882922;border-color:#ffc17a;color:#fff4c9}
+#rueDanger.risque i{background:#ffbc53}
+#rueBoussole{position:absolute;right:26px;top:22px}
+#ronde #ruePlan{position:relative;display:block;width:151px;height:151px;border-radius:100%;border:5px solid #173841;box-shadow:0 0 0 2px #f4b95d,0 0 0 4px #032433bd,0 7px 21px #09243273}
+#rueRadar{display:block;width:100%;height:100%;border-radius:100%;border:1px solid var(--or)}
+#ruePlan span{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#11303def;padding:5px 13px;border:1px solid var(--trait);border-radius:7px;font-size:13px}
+#abandon,#avis,#setup{display:none!important}
+#ronde kbd{position:static;inset:auto;display:inline-block;font:bold 11px/1 'Segoe UI',sans-serif;border:1px solid #f7d89386;color:#ffe8b1;background:#fff2cb0c;box-shadow:0 2px 0 #020e1a;border-radius:4px;padding:3px 5px}
+#ruePlan kbd{margin-left:5px}
+#ronde #rueAide{position:absolute;top:0;left:-42px;border-radius:50%;border:1px solid #ffd283;background:var(--nuit);width:32px;height:32px;font:bold 20px/1 var(--f);color:var(--or);box-shadow:0 0 0 2px #09233099}
+#rueEscorte{position:absolute;bottom:24px;left:24px;pointer-events:none}
+@media(max-aspect-ratio:4/5){
+ html body main:not(.repos)>footer{padding-top:57px}
+ html body main #sea #hint{padding:6px 12px;font-size:12px;line-height:1.28;max-height:47px;max-width:95vw}
+}
+@media(max-aspect-ratio:4/5) and (max-height:660px){
+ html body main:not(.repos)>footer{padding-top:43px}
+ html body main #sea #hint{padding:3px 8px;font-size:11px;max-height:36px}
+}
+#order .medal{position:relative}
+#order .santeEquipe{position:absolute;bottom:9%;left:18%;width:64%;height:13%;border-radius:8px;overflow:hidden;background:#3e2221;box-shadow:0 0 0 1.5px #122c39}
+#order .santeEquipe i{display:block;width:100%;height:100%;transform-origin:left center;background:#ffc255}
+#order .santeEquipe.critique i{background:#ff5342}
+#ruePortraits{display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 3px 3px #10283877)}
+#ruePortraits img{position:relative;display:block;width:57px;height:57px;border-radius:100%;border:3px solid #15303a;box-shadow:0 0 0 1.7px #ffcf77,0 0 0 3.8px #082937;margin:0 1px}
+#ruePortraits img:first-child{width:67px;height:67px;z-index:2;margin-right:0}
+#ruePortraits img:nth-child(2){z-index:1}
+#rueEscorte .jauge{font-size:12px;display:flex;gap:13px;justify-content:space-between;margin-top:7px;padding:6px 12px;background:#11313ef2;border-radius:8px;border:1px solid var(--trait)}
+#rueEscorte b{color:var(--or)}
+#rueGuide{position:absolute;display:flex;bottom:24px;right:24px;gap:16px;padding:13px 15px;align-items:center;pointer-events:none;border-color:#ffdc9288;font-size:12px}
+#rueGuide kbd{margin-right:4px}
+#rueGuide #rueCam{border-left:1px solid #ffffff50;padding-left:13px}
+#rueAvis{position:absolute;top:21%;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:9px;font-size:15px;text-align:center;background:#0a2335eb;color:var(--ivoire);border:1px solid var(--trait);pointer-events:none}
+#rueMasque,#rueAnnonce,#rueChargement,#rueResultat{display:flex;align-items:center;justify-content:center;background:#02142188;backdrop-filter:blur(4px)}
+#ruePanneau{position:relative;width:min(760px,94vw);padding:27px 29px;max-height:92dvh;overflow:auto;touch-action:pan-y}
+#ronde #rueFermer{position:absolute;right:15px;top:12px;font-size:30px;width:40px;height:40px}
+#ronde h2,#rueResultat h2{color:var(--ivoire);font:700 29px/1.23 var(--f);margin:5px 0 10px}
+#rueCollection{margin:8px 0 15px;border:1px solid #e8c67b77;border-radius:10px;background:#0d2b37;color:#ffda8b}
+#rueCollection summary{padding:10px 12px;cursor:pointer;font-weight:650}
+#rueObjets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 10px 12px}
+@media(max-width:680px){#rueObjets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#rueObjets div,#rueButin{background:#ffdf9620;color:#ffdf97;font-size:14px;font-weight:600;line-height:1.35;padding:9px;border-radius:8px}
+#rueObjets .manquant{color:#c1d6db;background:#ffffff09}
+#rueObjets svg,#rueButin svg{vertical-align:middle;margin-right:3px}
+#ronde #rueObjets small,#rueButin small{display:block;color:#b1d0d5;font:12px/1.3 "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;padding-top:5px}
+#rueButin{margin:12px auto;font-size:18px}
+#rueListe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#rueListe p{margin:0 0 12px;grid-column:1/-1;color:#c5dbe2}
+#ronde #rueListe button{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;text-align:left;background:#ffffff0b;border:1px solid #a9d8e640;white-space:normal}
+#rueListe button:first-of-type{grid-column:1/-1}
+#ronde #rueListe button:hover{border-color:var(--or);background:#f8ce7018}
+#rueListe button i{width:34px;height:34px;border-radius:50%;text-align:center;font:700 17px/32px var(--f);border:1px solid #ffe6aa93}
+#rueListe b{font:700 18px var(--f)}
+#ronde #rueListe small{letter-spacing:0;text-transform:none;color:#b4d2da;font-size:12px;margin-top:3px}
+#rueListe em{margin-left:auto;color:var(--or);font-style:normal}
+#rueInstructions{line-height:1.55}
+#rueInstructions dl{display:grid;grid-template-columns:90px auto;gap:6px}
+#rueInstructions dt{color:var(--or)}
+#rueInstructions dd{margin:0}
+#rueAnnonce{background:transparent;backdrop-filter:none;align-items:flex-start;padding-top:3.4vh}
+#rueAnnonce .cartouche,#rueResultat .cartouche{padding:21px 42px;text-align:center;max-width:90vw}
+#rueAnnonce .cartouche{padding:14px 32px}
+#rueAnnonce #rueAttente{color:#ffdc81;display:block;margin-top:8px;font-size:13px;letter-spacing:.3px}
+#rueAnnonce strong{display:block;font:700 clamp(21px,3.8vh,30px)/1.21 var(--f);margin-top:5px}
+@media (max-height:520px){#rueAnnonce p{display:none}#rueAnnonce .cartouche{padding:7px 20px}}
+#rueAnnonce p,#rueResultat p{margin:7px 0 0}
+#ruePause{position:fixed;top:var(--sousRonde,24vh);left:2.1vw;right:auto;padding:6px 7px 6px 12px;display:flex;align-items:center;gap:11px;z-index:7;color:#ffe4ad;font-size:12px}
+#ruePause button,#rueResultat button{background:#f8c663;color:#172e35;padding:7px 10px;border-radius:7px;font-weight:800}
+#rueResultat button{margin-top:18px;padding:12px 24px}
+#rueTactile{display:none}
+#rueResultat{z-index:100}
+/* Victoire : le mot en grand, l'objet gagné dans son médaillon, neuf pastilles, et le bouton qui se vide avant le retour */
+#rueFete{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#rueFete i{position:absolute;top:-30px;border-radius:2px;animation:confetti var(--d) cubic-bezier(.25,.5,.6,1) var(--r) both}
+@keyframes confetti{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),104vh) rotate(var(--t))}}
+#rueResultat .cartouche{position:relative;min-width:300px;animation:bilan .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes bilan{from{opacity:0;transform:scale(.72)}}
+#rueResultat #rueIssue{font:italic 700 46px/1 Georgia,serif;letter-spacing:-.01em;text-transform:none;color:#ff9c7a;text-shadow:-2px -2px 0 #2a1407,2px -2px 0 #2a1407,-2px 2px 0 #2a1407,2px 2px 0 #2a1407,0 5px 0 #2a1407}
+#rueResultat.gagne #rueIssue{color:#ffcf5c}
+#rueResultat h2{font-size:21px;margin:16px 0 2px}
+#rueResultat #rueButin{display:grid;justify-items:center;gap:2px;margin:16px auto 12px;padding:12px 20px}
+#rueButin svg{width:44px;height:44px;margin:0 0 4px;padding:13px;border-radius:50%;color:#2a1407;background:radial-gradient(circle at 34% 28%,#fff3c0,#ffc956 48%,#d98a22);box-shadow:0 0 0 3px #2a1407,0 0 26px #ffcf5c88}
+#rueButin.neuf svg{animation:medaille .7s cubic-bezier(.2,1.6,.4,1) .28s both}
+@keyframes medaille{from{opacity:0;transform:scale(2.3) rotate(-40deg)}}
+#rueNeuf{font:600 13px/1.2 "Segoe UI",sans-serif;color:#cfe6e6}
+#rueNeuf div{display:flex;justify-content:center;gap:7px;margin:0 0 7px}
+#rueNeuf i{width:13px;height:13px;border-radius:50%;background:#06202c;box-shadow:0 0 0 1.5px #8fbbbe88}
+#rueNeuf i.libre{background:#ffc956;box-shadow:0 0 0 1.5px #2a1407}
+#rueNeuf i.neuf{animation:pastille .6s cubic-bezier(.2,1.8,.4,1) .75s both}
+@keyframes pastille{from{background:#06202c;transform:scale(.4)}}
+#rueResultat button{position:relative;overflow:hidden}
+#rueResultat button::before{content:"";position:absolute;inset:auto 0 0;height:4px;background:#172e3599;transform-origin:0 50%;animation:reste 5.2s linear both}
+@keyframes reste{to{transform:scaleX(0)}}
+#rueResultat button:focus-visible{outline:3px solid #fff1cf;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#rueResultat .cartouche,#rueButin.neuf svg,#rueNeuf i.neuf{animation:none}}
+html:not(.promenade) main #setup,html:not(.promenade) main #reset,html:not(.promenade) main #difficulty,html:not(.promenade) main #reglages3d{display:none!important}
+@media (max-width:1070px){#ruePause strong{display:none}}
+@media(max-width:890px),(pointer:coarse){
+ #rueGuide{display:none}
+ #rueTactile{display:block}
+ #rueStick,#ronde #rueBond{position:absolute;width:102px;height:102px;border:2px solid #f9dfa788;background:#15323a69;bottom:24px;left:20px;border-radius:100%;display:grid;place-items:center}
+ #rueStick i{width:42px;height:42px;border-radius:100%;background:#ffdb94c9;border:2px solid #fff0c4}
+ #ronde #rueBond{width:62px;height:62px;left:auto;right:21px;bottom:34px;color:#fff6dd;background:#0c3341ca}
+ #rueEscorte{left:50%;bottom:16px;transform:translateX(-50%) scale(.78);transform-origin:center bottom}
+ #rueBoussole{transform:scale(.76);transform-origin:top right;right:16px;top:16px}
+ #rueLieu{transform:scale(.79);left:14px;top:14px;transform-origin:top left}
+ #rueDanger{left:23px;top:70px;font-size:11px}
+ #ruePause strong{display:none}
+ #ruePause{top:48px;left:auto;right:50%;transform:translateX(50%);padding:2px}
+}
+@media(min-width:700px) and (min-height:520px){
+ #rueAnnonce{justify-content:flex-start;padding-left:3vw}
+ #rueAnnonce .cartouche{text-align:left}
+}
+@media(max-width:890px) and (max-height:520px) {
+ #ruePause{top:116px;left:8px;right:auto;transform:none}
+}
+@media(max-width:560px){
+ #rueLieu{transform:scale(.68);min-width:192px}#rueDanger{top:62px}
+ #rueBoussole{transform:scale(.6)}
+ #rueEscorte{transform:translateX(-39%) scale(.64)}
+ #rueListe{grid-template-columns:1fr}
+ #ruePanneau{padding:22px 14px}
+ #rueAvis{width:78%;font-size:13px;top:28%}
+ #ruePause{top:67px}
+}
+
+
+/* V36 : l'equipe de trois heros, au choix */
+#ruePortraits .visage{border-radius:50%;overflow:hidden;background:#17434d;border:3px solid #15303a;box-shadow:0 0 0 1.7px #ffcf77,0 0 0 3.8px #082937;width:57px;height:57px;margin:0 2px}
+#ruePortraits .visage:first-child{width:67px;height:67px}
+#ruePortraits .visage svg{width:100%;height:100%;display:block}
+#ronde #rueEquipe{pointer-events:auto;display:block;width:100%;margin-top:9px;padding:7px 12px;border-radius:8px;border:1px solid var(--trait);background:#11313ef2;font-size:13px;text-align:center}
+/* La bulle d'objectif : parchemin cloue, sous le nom du quartier */
+#rueObjectif{position:absolute;left:24px;top:138px;width:272px;box-sizing:border-box;padding:13px 16px 13px 18px;color:#2a1407;background:linear-gradient(#fff3cf,#f3d9a0);border:3px solid #2a1407;border-radius:12px 15px 11px 14px;box-shadow:0 7px 15px #0007}
+#rueObjectif::before{content:"";position:absolute;left:30px;top:-15px;border:7px solid transparent;border-bottom-color:#2a1407}
+#rueObjectif small{display:block;font:800 12px/1.2 "Segoe UI",sans-serif;color:#0a6673;letter-spacing:.3px;text-transform:none}
+#rueObjectif strong{display:block;font:italic 700 20px/1.15 Georgia,serif;margin:2px 22px 5px 0;color:#2a1407}
+#rueObjectif p{margin:0 0 8px;font:500 15px/1.36 "Segoe UI",sans-serif;color:#2a1407}
+#rueObjectif em{display:block;font:700 13px/1.2 "Segoe UI",sans-serif;color:#6b3a10;margin-top:7px}
+#rueObjectifFleche{display:flex;align-items:center;gap:9px}#rueObjectif [hidden]{display:none!important}
+#rueObjectifFleche svg{width:34px;height:34px;fill:#d6331f;stroke:#2a1407;stroke-width:3;stroke-linejoin:round;transition:transform .15s linear}
+#rueObjectifFleche b{font:italic 700 22px/1 Georgia,serif;color:#a3231a}
+#ronde #rueObjectifCarte{font:700 15px "Segoe UI",sans-serif;color:#fff1cf;background:linear-gradient(#2a8d97,#1c6c74);border:2px solid #2a1407;border-radius:9px;padding:9px 15px;cursor:pointer;text-transform:none}
+#ronde #rueObjectifPlier{position:absolute;right:5px;top:5px;min-width:32px;height:32px;padding:0;font:700 21px/1 "Segoe UI",sans-serif;color:#6b3a10;background:none;border:0;box-shadow:none;cursor:pointer}
+#rueObjectif.replie{width:auto;padding:0;border-radius:11px}#rueObjectif.replie>div,#rueObjectif.replie::before{display:none}#ronde #rueObjectif.replie #rueObjectifPlier{position:static;font:italic 700 17px/1 Georgia,serif;padding:0 15px;height:38px;color:#2a1407}
+.auDoigt,#rueInstructions .auDoigt{display:none}@media(pointer:coarse){.auDoigt,#rueInstructions .auDoigt{display:grid}.auClavier{display:none!important}}
+@media(max-width:890px),(pointer:coarse){#rueObjectif{left:14px;top:106px;width:238px;padding:10px 13px}#rueObjectif strong{font-size:18px}#rueObjectif p{font-size:14px;margin-bottom:6px}}
+@media(pointer:coarse){#ronde kbd{display:none}}
+@media(max-height:520px){#rueObjectif{top:99px;width:262px;padding:7px 12px}#rueObjectif p{font-size:13px;line-height:1.25;margin-bottom:3px}#rueObjectif strong{font-size:16px;margin-bottom:2px}#rueObjectifFleche{position:absolute;right:10px;bottom:5px}#rueObjectifFleche svg{width:24px;height:24px}#rueObjectifFleche b{font-size:17px}#rueObjectif em{margin-top:3px}}
+@media(max-aspect-ratio:4/5){#ronde #rueAvis{top:auto;bottom:190px}}
+
+#ronde #rueSon{top:124px;right:calc(100% - 12px)}
+#ronde #rueObjectif{pointer-events:auto}
+#ronde #ruePortraits img{object-fit:cover}
+@media (max-width:620px){#ronde #rueSon{top:132px}#ronde #rueEquipe{min-height:44px}}
+@media (max-height:590px) and (min-width:620px){#ronde #rueObjectif{width:242px;transform:scale(.82);transform-origin:top left;top:104px}}
+
+@media (max-width:540px) and (orientation:portrait){
+ #ronde #rueEscorte{left:50%;bottom:16px;transform:translateX(-50%);width:35vw;max-width:164px}
+ #ronde #ruePortraits img{width:min(10vw,44px);height:min(10vw,44px);box-sizing:border-box}
+ #ronde #ruePortraits img:first-child{width:min(12vw,50px);height:min(12vw,50px)}
+ #ronde #rueEscorte .jauge{display:none}
+ #ronde #rueEquipe{padding:4px 5px;font-size:12px}
+ #rueObjectif:not(.replie){width:min(62vw,232px);padding:8px 11px;}
+ #rueObjectif strong{font-size:16px}
+ #rueObjectif em{font-size:11px}
+ #rueObjectif small{font-size:11px}
+ #rueObjectifFleche svg{height:28px;width:28px}
+ #rueObjectifFleche b{font-size:18px}
+}
+@media (max-width:365px){#ronde #rueStick{width:76px;height:76px;left:8px}#ronde #rueBond{width:55px;height:55px;right:9px}}
+@media (max-height:490px) and (orientation:landscape){
+ #ronde #rueObjectif:not(.replie){top:10px;left:50%;transform:translateX(-50%);width:244px;padding:7px 8px 7px 10px}
+ #ronde #rueObjectif:before,#ronde #rueObjectif small,#ronde #rueObjectif em,#ronde #rueObjectif strong{display:none}
+ #ronde #rueObjectif p{font-size:12px;margin:0 74px 0 0}
+ #ronde #rueObjectifFleche{right:33px;top:50%;transform:translateY(-50%);gap:1px;flex-direction:column}
+ #ronde #rueObjectifFleche svg{width:21px;height:21px}
+ #ronde #rueObjectifFleche b{font-size:14px}
+ #ronde #rueObjectif.replie{top:10px;left:50%;transform:translateX(-50%)}
+ #ronde #rueEscorte .jauge{display:none}
+}
+
+#rueRecharger{background:#ffd386;padding:12px 24px;color:#213744;border:2px solid #633b0f;border-radius:12px;font:700 17px "Segoe UI",sans-serif;cursor:pointer;box-shadow:0 6px 24px #0007}
+#ronde #rueReessayer{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:90;background:#ffd386;padding:14px 22px;color:#213744;border:2px solid #633b0f;border-radius:12px;box-shadow:0 6px 24px #0007}
+/* Tombé hors de la ville : l'image se ferme en rond sur le héros, puis se rouvre là où il était debout */
+#rueRond{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:75}
+#rueRond[hidden]{display:none}
+#rueRond i{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 300vmax #04161f}
+
+/* V37.7 : Bernard. Le bouton rond, le panneau de ses mouvements, l'introduction */
+#ronde #rueBernard{position:absolute;right:-14px;top:128px;width:34px;height:34px;border-radius:50%;border:1px solid #ffd283;background:#0a2e3a;color:var(--or);display:grid;place-items:center;box-shadow:0 0 0 2px #09233099;z-index:2}
+#ronde #panneauBernard{position:absolute;right:calc(var(--marge,0px) + 22px);top:20px;box-sizing:border-box;width:322px;max-height:calc(var(--haut,100dvh) - 40px);overflow:auto;padding:15px 17px 14px;z-index:70;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ffc66488 transparent}
+#ronde #panneauBernard h2{font-size:25px;margin:1px 0 9px}
+#panneauBernard h3{margin:13px 0 6px;color:var(--or);font:800 10px/1 'Segoe UI',sans-serif;letter-spacing:2px;text-transform:uppercase}
+#ronde #panneauBernard .fermer{position:absolute;right:9px;top:7px;width:36px;height:36px;font-size:26px}
+#ronde #panneauBernard .sonner{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;padding:9px 13px;border-radius:10px;background:linear-gradient(#ffd98a,#f3b04a);color:#2a1407;text-align:left;border:2px solid #2a1407}
+#panneauBernard .sonner svg{width:32px;flex:none}#panneauBernard .sonner b{display:block;font:700 17px/1.15 var(--f)}#panneauBernard .sonner i{font:500 12px/1.3 'Segoe UI',sans-serif}
+#panneauBernard :is(.allures,.gestes){display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#panneauBernard .gestes{grid-template-columns:repeat(3,1fr)}
+#ronde #panneauBernard :is(.allures,.gestes,.pied) button{padding:8px 6px;border-radius:8px;background:#ffffff10;border:1px solid #a9d8e640;font-size:13px}
+#ronde #panneauBernard .allures button[aria-pressed=true]{background:var(--or);color:#2a1407;border-color:var(--or)}
+/* Mode debug ouvert en même temps : son panneau passe à côté, jamais dessus */
+.bernardOuvert #debug{right:calc(var(--marge,0px) + 354px);top:20px;max-height:calc(100vh / var(--ui,1) - 128px)}
+#panneauBernard label{display:grid;grid-template-columns:118px 1fr 48px;align-items:center;gap:8px;font-size:12.5px;line-height:1.2;min-height:27px}
+#panneauBernard input{width:100%;min-width:0;margin:0;accent-color:#ffc664;touch-action:pan-y}
+#panneauBernard output{text-align:right;color:var(--or);font-variant-numeric:tabular-nums}
+#panneauBernard .pied{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}#panneauBernard .pied .entier{grid-column:1/-1}
+/* Écran bas : les réglages défilent, « Voir Bernard en entier » reste sous la main */
+@media(max-height:800px),(max-width:890px),(pointer:coarse){#panneauBernard .pied{position:sticky;bottom:-14px;margin:8px -17px -14px;padding:11px 17px 14px;background:linear-gradient(#0e334200,#0e3342 11px);z-index:1}}
+@media(max-height:520px){#panneauBernard .pied{grid-template-columns:1.3fr 1fr 1fr}#panneauBernard .pied .entier{grid-column:auto}}
+#ronde #panneauBernard .pied .entier{background:#1c6a75;border-color:#ffc66488;font-size:14px}
+#ronde.avecBernard :is(#rueBoussole,#rueGuide),#ronde.dehors :is(#rueHUD,#rueEntrer48,#rueSonner,#rueEmbarquer,#rueIndication48){visibility:hidden}
+#ronde.dehors #rueHUD *{visibility:hidden}
+/* Les bandes de cinéma de l'introduction */
+#rueCinema::before,#rueCinema::after{content:"";position:absolute;left:0;right:0;height:9.5vh;background:#140a05;z-index:66;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.2,1)}#rueCinema::before{top:0;transform:translateY(-101%)}#rueCinema::after{bottom:0;transform:translateY(101%)}.cinema #rueCinema::before,.cinema #rueCinema::after{transform:none}
+#rueVoile{position:absolute;inset:0;background:#dff4fb;opacity:0;pointer-events:none;transition:opacity .28s;z-index:90}#rueVoile.mis{opacity:1}
+/* « Nouveau lieu » : le parchemin (parchemin.js). Tout se mesure en cqw : la largeur du parchemin commande le reste */
+#rueParchemin{position:absolute;left:50%;bottom:clamp(14px,4.2vh,54px);width:min(92vw,clamp(430px,47vw,1060px));translate:-50% 0;container-type:inline-size;pointer-events:none;z-index:71}#rueParchemin[hidden]{display:none}
+#rueParchemin.route{bottom:auto;top:clamp(70px,11vh,120px);width:min(74vw,clamp(330px,31vw,640px))}
+#ronde.survol #rueHUD{opacity:0;pointer-events:none}#rueHUD{transition:opacity .22s}
+#rueParchemin .corps{position:relative;aspect-ratio:1400/420;transform-origin:50% 60%}
+/* Au repos, tout est ouvert : c'est ce qu'on voit quand Windows demande de réduire les animations */
+#rueParchemin .papier{position:absolute;inset:0;clip-path:inset(-5% 4%);filter:drop-shadow(0 .5cqw 0 #2b140855)}
+#rueParchemin .feuille{position:absolute;left:0;top:2.4%;width:100%;height:auto}
+#rueParchemin .rouleau{position:absolute;left:50%;top:-4.4%;height:109%;width:auto;margin-left:-4.25cqw;transform:translateX(-46cqw) scaleX(.82);filter:drop-shadow(0 .6cqw .5cqw #0007)}
+#rueParchemin .rouleau.droite{transform:translateX(46cqw) scaleX(.82)}
+#rueParchemin .sceau{position:absolute;right:7.5%;bottom:-9%;width:14.5cqw;height:auto;transform:rotate(-9deg)}
+#rueParchemin .eclat{position:absolute;right:calc(7.5% + 5.3cqw);bottom:calc(-9% + 5.3cqw);width:3.9cqw;height:3.9cqw;opacity:0;background:#ffe9a0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+#rueParchemin .texte{position:absolute;inset:14% 9% 12%;display:grid;place-content:center;justify-items:center;text-align:center}
+#ronde #rueParchemin small{color:#a3321b;font:800 2.35cqw/1 "Segoe UI",sans-serif;letter-spacing:.3em;margin:0 -.3em 0 0;text-transform:uppercase}
+#rueParchemin strong{display:block;font:italic 700 calc(11cqw*var(--taille,1))/1.08 Georgia,serif;letter-spacing:-.02em;color:#4a1f0c;text-shadow:0 .16cqw 0 #fff3cfcc;white-space:nowrap}
+#rueParchemin :is(.mot,.mot span){display:inline-block}#rueParchemin .mot span{transform-origin:50% 90%}
+#rueParchemin em{font:italic 400 3.3cqw/1.2 Georgia,serif;color:#7b4a22;margin-top:.4cqw}
+#ronde #ruePasserIntro{position:absolute;right:calc(var(--marge,0px) + 34px);bottom:30px;padding:9px 15px;border-radius:20px;background:#0a2e3ac9;color:#ffdc91;border:1px solid #ffd283;font-size:13px;z-index:72}
+@media(max-width:890px),(pointer:coarse){
+ #ronde #panneauBernard{right:8px;left:8px;top:auto;bottom:8px;width:auto;max-height:54dvh}
+ .bernardOuvert #debug{right:8px;top:8px;max-height:calc(46dvh - 26px)}
+ #panneauBernard label{min-height:34px}
+ #rueBernard::after{content:'';position:absolute;inset:-9px;border-radius:50%}
+}
+
+#ronde #rueAccesGrue,#ronde #rueEmbarquer,#ronde #rueGrue button{display:inline-flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font:700 14px/1.26 'Segoe UI',sans-serif;box-shadow:none;text-transform:none;text-shadow:none;letter-spacing:normal;color:var(--ivoire);background:#ffffff0b;border:1px solid #cae0dd47;border-radius:9px;padding:10px 14px;min-height:40px;margin:0}
+#ronde #rueAccesGrue{display:flex;width:100%;margin-bottom:13px;border-color:#ffc86196;background:linear-gradient(100deg,#90522961,#24595a79);color:var(--or);justify-content:flex-start;padding:9px 13px;text-align:left}
+#rueAccesGrue b{font:700 19px var(--f);color:var(--ivoire)}
+#ronde #rueAccesGrue small{letter-spacing:0;font:600 12px 'Segoe UI',sans-serif;color:#f8cc81;text-transform:none;margin-top:2px}
+#rueAccesGrue i{margin-left:auto;font:400 27px Georgia}
+#ronde #rueEmbarquer{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);background:var(--nuit);border:1px solid var(--or);box-shadow:0 3px 12px #160e0970;white-space:nowrap;z-index:62}
+#ronde #rueEmbarquer kbd{padding:4px 9px;background:var(--or);color:var(--nuit)}
+#ronde #rueCapGrue,#ronde #rueAngles,#ronde #ruePupitre{position:absolute;display:flex;align-items:center;gap:16px}
+#rueCapGrue{top:22px;left:22px;padding:12px 19px;pointer-events:none}
+#rueCapGrue strong{font:700 24px/1.16 var(--f);display:block;margin-top:3px}
+#rueLivre{border-left:1px solid #ffe3944d;padding-left:16px;text-align:center;color:#c1dfdf;font-size:12px}
+#rueLivre b{display:block;color:var(--or);font:700 23px/1 var(--f)}
+#ronde #rueAngles{top:22px;right:22px;padding:5px;gap:2px}
+#ronde #rueAngles button{background:transparent;border:0;font-size:13px;min-height:34px;padding:8px 13px}
+#ronde #rueGrue button:hover,#ronde #rueAccesGrue:hover{background:#35636a}
+#ronde #rueAngles button[aria-pressed=true],#ronde #rueGrue #rueAction{background:var(--or);border-color:#ffda8b;color:var(--nuit)}
+#ronde #rueGrue button:disabled{opacity:.55;cursor:default}
+#ronde #ruePupitre{bottom:22px;left:50%;transform:translateX(-50%);width:min(870px,94vw);padding:16px 18px;gap:21px}
+#rueSuivi{flex:1}
+#rueSuivi>div:first-child,#rueLeviers{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#rueEtape{font:700 20px/1.13 var(--f)}
+#rueMetres{color:var(--or);font-variant-numeric:tabular-nums;font-size:13px}
+#rueConsigne{font-size:13px;color:#cbe1df}
+#rueSuivi .regle{height:5px;margin:9px 0;background:#081d28;border-radius:6px;box-shadow:0 0 0 1px #8fbbbe6b}
+#rueCourse{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(95deg,#64d9bf,#ffce72)}
+#ronde #rueGrue #ruePoser{background:transparent;border-color:transparent;color:#ffe1a2}
+#ronde #rueAvis.sortieQuai{top:auto;bottom:25%;font-size:13px;padding:7px 12px}
+@media(max-width:850px){#ronde #rueAvis.sortieQuai{bottom:42%;max-width:260px}}
+@media(min-width:861px) and (pointer:fine){
+ #ronde #rueLeviers button{gap:7px;padding:10px 11px}
+ #ronde #rueLeviers button:before{content:attr(data-touche);font:700 11px/17px 'Segoe UI',sans-serif;min-width:16px;text-align:center;padding:0 3px;border:1px solid currentColor;border-radius:4px;opacity:.88}
+ #ronde #ruePupitre{width:min(960px,95vw)}
+}
+@media(max-width:850px){
+ #ronde #ruePupitre{flex-direction:column;align-items:stretch;gap:12px;padding:13px 15px;bottom:13px}
+ #rueLeviers{justify-content:flex-start}
+ #ronde #rueGrue #ruePoser{margin-left:auto}
+ #rueCapGrue{top:12px;left:12px;padding:8px 13px}
+ #rueCapGrue strong{font-size:19px}
+ #ronde #rueAngles{top:12px;right:12px}
+ #rueLivre{display:none}
+}
+@media(max-width:570px){
+ #ronde #rueAngles{top:83px;right:auto;left:12px;padding:3px}
+ #ronde #rueAngles button{font-size:12px}
+ #ronde #rueGrue button{font-size:13px;min-height:38px;padding:7px 10px}
+ #rueEtape{font-size:18px}
+ #rueConsigne{font-size:12px}
+ #rueLivre{display:block}
+ #ronde #rueEmbarquer{bottom:32%}
+}
+@media(max-height:500px){
+ #ronde #ruePupitre{bottom:8px;padding:9px;gap:10px;flex-direction:row;align-items:center}
+ #rueConsigne{font-size:11px}
+ #rueEtape{font-size:16px}
+ #ronde #rueGrue button{min-height:33px;font-size:12px;padding:6px 9px}
+ #rueSuivi .regle{margin:5px 0}
+ #ronde #rueAngles{top:10px;right:12px;left:auto}
+ #rueLivre{display:none}
+}
+
+/* Le 48 reprend l'ivoire, le bleu de la rue et le cuivre de la taverne. */
+#ronde #rueAcces48{display:flex;width:100%;margin-bottom:9px;gap:12px;align-items:center;text-align:left;border:1px solid #ffc86196;border-radius:12px;background:linear-gradient(100deg,#73533682,#184e51a6);color:var(--ivoire);padding:9px 13px}
+#ronde #rueAcces48:hover{background:#35636a}
+#rueAcces48 b{font:700 19px var(--f)}
+#ronde #rueAcces48 small{color:#f8cc81;text-transform:none;font:600 12px 'Segoe UI',sans-serif;letter-spacing:0;margin-top:2px}
+#rueAcces48 em{margin-left:auto;font:27px Georgia;color:var(--or)}
+#rueAcces48 i,.identite48>b{display:grid;place-items:center;width:35px;height:36px;border-radius:43% 43% 7px 7px;border:2px solid #f3bf70;color:#ffe0a2;background:#124747;box-shadow:inset 0 0 0 3px #153338,inset 0 0 0 4px #e4a857;font:20px Georgia}
+#ronde.pres48 #rueObjectif,#ronde.dans48 #rueHUD>:not(#rueTactile),#ronde.dans48 #rueBond,#ronde.detail48 #rueTactile,#ronde.detail48 .aide48{display:none!important}
+#ronde.dans48:before{content:"";position:absolute;inset:0;background:linear-gradient(#130f16a6,transparent 16%,transparent 84%,#100d16a9);pointer-events:none}
+#rueIndication48{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);pointer-events:none;color:#fff4cd;border-radius:10px;background:#102e36ed;padding:7px 14px;box-shadow:0 2px 6px #160c0699;border:1px solid #ecc27b;white-space:nowrap;font-size:12px}
+#rueIndication48:after{content:"";width:10px;height:10px;transform:rotate(45deg);background:#102e36;position:absolute;bottom:-6px;border:solid #ecc27b;border-width:0 1px 1px 0}
+#rueIndication48 b{font:700 18px Georgia;color:#ffcf80}
+#ronde .passage48{position:absolute;bottom:12%;left:50%;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:12px;max-width:90%;min-height:51px;white-space:nowrap;font:700 20px Georgia;background:linear-gradient(#ffdc95,#eeac4c);color:#322116;border:2px solid #ffeba6;border-radius:12px;box-shadow:0 0 0 3px #352118ed,0 6px 19px #160d0a9c;padding:11px 22px}
+#ronde .passage48 kbd{font:bold 14px 'Segoe UI';background:#37251a;color:#ffe7b0;border:1px solid #a3693e;border-radius:5px;padding:3px 8px}
+#rueSalle48 .identite48,#rueSalle48 .outils48{position:absolute;display:flex;align-items:center;gap:11px;top:24px}
+#rueSalle48 .identite48{left:24px;text-shadow:0 1px 5px #1c0d0a;pointer-events:none}
+#rueSalle48 .identite48>b{width:49px;height:51px;font:29px Georgia}
+#rueSalle48 .identite48 strong{display:block;font:27px Georgia;letter-spacing:0;margin-top:3px}
+#rueSalle48 .outils48{right:24px}
+#ronde .outils48 button{display:inline-flex;align-items:center;gap:9px;padding:11px 14px;min-height:44px;background:#0d292dec;box-shadow:0 1px 6px #1b101399;border:1px solid #fdd897b3;border-radius:9px}
+#ronde .outils48 button[aria-pressed=true]{background:#8c5031}
+#rueSalle48 .aide48{position:absolute;bottom:23px;left:50%;width:max-content;max-width:95%;transform:translateX(-50%);pointer-events:none;font-size:13px;text-align:center;text-shadow:1px 1px 3px #120e0c}
+#rueSeuil48{position:fixed;inset:0;z-index:90;pointer-events:auto;background:#0d1822;-webkit-mask:radial-gradient(circle farthest-corner at var(--x,50%) var(--y,50%),#0000 var(--iris),#000 calc(var(--iris) + .35%));mask:radial-gradient(circle farthest-corner at var(--x,50%) var(--y,50%),#0000 var(--iris),#000 calc(var(--iris) + .35%));display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;animation:iris48 .38s cubic-bezier(.5,0,.6,1) both reverse}
+@property --iris{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes iris48{0%{--iris:0%}100%{--iris:100%}}
+#rueSeuil48 strong{font:clamp(25px,4vw,36px) Georgia}
+#ronde #rueSeuil48.ouvert{animation:iris48bis .58s cubic-bezier(.35,0,.5,1) .06s both;pointer-events:none}
+@keyframes iris48bis{0%{--iris:0%}100%{--iris:100%}}
+#ronde #rueSeuil48.ouvert>*{opacity:0;transition:opacity .1s}
+@media(min-width:891px){
+ #ronde #rueAction48{bottom:34px;left:auto;right:28px;translate:0 0}
+}
+@media(prefers-reduced-motion:reduce){#ronde #rueSeuil48,#ronde #rueSeuil48.ouvert{animation-duration:.01s}}
+@media(max-width:890px),(pointer:coarse){
+ #rueSalle48 .aide48{display:none}
+ #rueSalle48 .outils48{right:15px;top:16px;gap:6px}
+ #rueSalle48 .identite48{left:15px;top:15px}
+ #ronde .passage48{bottom:145px;font-size:18px;padding:10px 17px}
+ #ronde #rueAction48{bottom:41px;left:auto;right:26px;translate:0 0}
+}
+@media(max-width:560px){
+ #rueSalle48 .identite48>b{width:36px;height:39px;font-size:20px}
+ #rueSalle48 .identite48{gap:7px;left:10px}
+ #rueSalle48 .identite48 strong{font-size:19px}
+ #rueSalle48 .outils48{right:10px;top:12px}
+ #ronde .outils48 button{padding:9px 11px;font-size:13px}
+ #ronde #rueAction48{font-size:16px;right:15px}
+}
+@media(max-width:375px){#ronde .outils48 button{padding:7px 8px}#ronde #rueAction48{padding:9px 11px}#rueSalle48 .identite48>b{display:none}}
+@media(max-height:500px){#ronde .passage48{bottom:79px;font-size:16px;min-height:41px;padding:7px 15px}#rueSalle48 .aide48{display:none}}
+

@@ -1,0 +1,98 @@
+/* Confort sur ordinateur. bureau.js pose la classe « bureau » et les mesures : --ui (taille), --large et --haut (la fenêtre
+   vue depuis un bloc agrandi), --marge (bords rentrés sur un écran très large), --groupe (barre du combat resserrée).
+   Rien ici ne touche le téléphone. */
+html.bureau #accueil>:not(.mouette){zoom:var(--ui)}
+html.bureau :is(#rueHUD,#rueIndication48,#rueEntrer48,#rueSonner,#rueSalle48,#rueEmbarquer,#rueGrue,#rueReessayer,#rueAvis,#ruePanneau,#panneauBernard,#ruePasserIntro,#ruePasser,#rueAnnonce>.cartouche,#rueResultat>.cartouche,#ruePause,#rueChargement>*,#rueSeuil48>*,#menuPied,#modal,main>header,main>footer){zoom:var(--ui)}
+html.bureau #sea>:is(#round,#tide,#hint,#conseil,#tuto,#banter,#pile),html.bureau #outils3d button,html.bureau #boite3d>.bandeau3>b{zoom:var(--ui)}
+html.bureau .vol3{scale:var(--ui)}
+
+/* ---- La rue */
+html.bureau #rueHUD{position:absolute;inset:0 var(--marge);pointer-events:none}
+html.bureau #rueHUD :is(button,#rueObjectif){pointer-events:auto}
+html.bureau #ruePanneau{max-height:calc(var(--haut) - 40px);width:min(820px,calc(var(--large) - 60px));outline:none}
+html.bureau #rueAnnonce .cartouche{margin-left:var(--marge)}
+html.bureau #ronde #ruePasser{right:calc(var(--marge) + 40px);bottom:34px}
+html.bureau #rueSalle48 .identite48{left:calc(var(--marge) + 24px)}
+html.bureau #rueSalle48 .outils48{right:calc(var(--marge) + 24px)}
+html.bureau #ronde #rueAction48{right:calc(var(--marge) + 28px)}
+html.bureau #rueCapGrue{left:calc(var(--marge) + 22px)}
+html.bureau #ronde #rueAngles{right:calc(var(--marge) + 22px)}
+html.bureau #ronde #ruePupitre{width:min(960px,calc(var(--large) - 60px))}
+html.bureau #ruePause{top:calc(var(--sousRonde,24vh)/var(--ui));left:calc(var(--marge) + 26px)}
+/* Le compte des quartiers est déjà dans la bulle d'objectif */
+html.bureau #rueHUD:has(#rueObjectif:not(.replie)) .jauge{display:none}
+/* Les quatre boutons ronds disent leur nom et leur touche au passage de la souris */
+html.bureau #ronde #rueHUD :is(#rueAide,#rueMenu,#rueImage,#rueSon){width:36px;height:36px;z-index:auto}
+html.bureau #ronde #rueHUD #rueAide{left:-48px;top:-2px}html.bureau #ronde #rueHUD #rueMenu{left:-50px;top:44px}
+html.bureau #ronde #rueHUD #rueImage{left:-40px;top:90px}html.bureau #ronde #rueHUD #rueSon{right:auto;left:-16px;top:131px}
+html.bureau [data-info]{position:relative}
+html.bureau [data-info]::after{content:attr(data-info);position:absolute;right:calc(100% + 9px);top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;white-space:nowrap;padding:6px 10px;border-radius:7px;background:#0a2634f5;color:#fff4d8;border:1px solid #eeaf58b8;font:600 13px/1.1 "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;transition:opacity .12s,transform .12s;transition-delay:0s}
+html.bureau [data-info]:is(:hover,:focus-visible)::after{opacity:1;transform:translate(0,-50%);transition-delay:.12s}
+html.bureau #ronde #rueHUD :is(#rueAide,#rueMenu,#rueImage,#rueSon)[data-info]{position:absolute}
+/* La barre des touches : une touche connue s'éteint ; quand les quatre bases sont connues, il ne reste que l'aide */
+html.bureau #rueGuide{gap:0;padding:11px 15px;overflow:hidden}
+html.bureau #rueGuide>span{display:flex;align-items:center;white-space:nowrap;max-width:240px;margin-left:16px;transition:opacity .4s,max-width .5s,margin .5s}
+html.bureau #rueGuide>span:first-child{margin-left:0}
+html.bureau #rueGuide>.su{opacity:.42}
+html.bureau #rueGuide.connue>span:not(.reste){max-width:0;opacity:0;margin-left:0}
+html.bureau #rueGuide.connue>.reste{margin-left:0}html.bureau #rueGuide.connue>.reste~.reste{margin-left:16px}
+html.bureau #rueGuide #rueCam{border:0;padding:0}
+html.bureau #ronde kbd{font-size:12px;padding:3px 6px}
+/* La carte : une touche par lieu */
+html.bureau #ruePanneau :is(#rueAcces48,#rueAccesGrue) .toucheLieu,html.bureau #rueListe .toucheLieu{margin-left:auto}
+html.bureau #ruePanneau .toucheLieu+:is(i,em){margin-left:10px}
+html:not(.bureau) .toucheLieu{display:none}
+html.bureau #ronde #ruePanneau button:focus-visible{outline:3px solid #ffe08a;outline-offset:1px}
+html.bureau #rueInstructions dl{grid-template-columns:120px auto;gap:7px 12px}
+html.bureau #rueInstructions dt{display:flex;gap:4px;align-items:center}
+
+/* ---- Le menu */
+html.bureau #menuPied{right:calc(var(--marge) + 14px);bottom:12px}
+
+/* ---- Les fenêtres */
+html.bureau #modal{max-height:calc(var(--haut) - 36px);max-width:min(560px,calc(var(--large) - 60px));box-sizing:border-box}
+html.bureau #modal:has(#workshop){width:min(1150px,calc(var(--large) - 60px));max-width:none;padding:18px 22px}
+html.bureau #modal .reglagesBureau{border-top:1px solid #ffffff22;margin-top:14px;padding-top:2px}
+html.bureau #modal label.choix3d input[type=range]{width:190px;height:22px}
+#modal :is(.roster,#editor){border-radius:12px}
+#modal .roster{padding:12px 12px 14px;border:1px solid #5b7f8a55}
+#modal:has(#workshop)>.row{background:none;border:0}
+html.bureau #modal:has(#workshop)>.row{bottom:-18px;margin:10px -22px -18px;padding:12px 22px 16px;background:linear-gradient(0deg,#041c2f 60%,#041c2f00)}
+
+/* ---- Le combat */
+html.bureau main:not(.repos){grid-template-rows:calc(72px*var(--ui)) minmax(0,1fr) calc(132px*var(--ui))}
+html.bureau main>header{padding-inline:calc(var(--marge) + 40px)}
+html.bureau #sea>#round{left:calc(var(--marge) + 40px)}
+html.bureau #sea>#tide{right:calc(var(--marge) + 40px)}
+html.bureau #sea>:is(#conseil,#tuto){left:calc(var(--marge) + 40px)}
+html.bureau #sea>#banter{left:calc(var(--marge) + 26px)}
+/* Héros, sorts et fin du tour se rejoignent au milieu, sous les yeux. L'aide se lit juste au-dessus des sorts */
+html.bureau main:not(.repos):not(.watching)>footer{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;padding:8px var(--groupe) 6px}
+html.bureau main:not(.watching)>footer>.row:first-child{justify-self:start}
+html.bureau main:not(.watching)>footer>#end{justify-self:end}
+html.bureau #sea>#hint{left:50%;right:auto;bottom:4px;transform:translateX(-50%);width:max-content;max-width:min(720px,calc(var(--large) - 700px));padding:8px 16px;font-size:14.5px;line-height:1.35}
+html.bureau #actions{align-items:stretch}
+html.bureau #actions:not(.packed) button{width:140px;min-height:104px;font-size:15.5px;align-content:center;padding:6px 3px;text-wrap:balance}
+html.bureau #actions kbd{position:absolute;left:7px;top:6px;min-width:19px;box-sizing:border-box;padding:3px 4px;border:1px solid #f7d89386;border-radius:4px;background:#06182688;color:#ffe8b1;font:bold 12px/1 "Segoe UI",sans-serif;text-align:center}
+html.bureau #actions.packed button{padding-left:26px}
+html.bureau #actions button:disabled kbd{opacity:.5}
+html.bureau #end{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 24px 10px}
+html.bureau #end::after{content:"Espace";font:700 11px/1 "Segoe UI",sans-serif;padding:3px 7px;border:1px solid #6b3a1088;border-radius:4px;color:#4a2a0c;text-shadow:none;background:#fff6}
+html.bureau #end:disabled::after{display:none}
+/* Plus rien à jouer : « Fin du tour » appelle */
+#end.pret:not(:disabled){animation:finir 1.25s ease-in-out infinite}
+@keyframes finir{50%{box-shadow:inset 0 0 0 2px #ab681d,0 3px 0 #452810,0 0 0 5px #ffe07c88,0 0 26px #ffd45ccc;filter:brightness(1.12)}}
+/* Dégâts prévus : la part de vie qui va partir clignote, avec le compte exact */
+.et3.prevu .pv3{width:auto;min-width:66px;height:19px;border-radius:10px;box-shadow:0 0 0 2.5px #fff3c4,0 2px 8px #000b}
+.et3.prevu .pv3 span{position:relative;display:block;padding:0 9px;font-size:14px;line-height:15px;white-space:nowrap}
+.et3.prevu .pv3 em{background:#fff6d8;transition:none;animation:prevu .7s ease-in-out infinite alternate}
+.et3.prevu.mortel .pv3{box-shadow:0 0 0 2.5px #ffd23f,0 0 14px #ff5a3a}
+@keyframes prevu{from{opacity:1}to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#end.pret:not(:disabled),.et3.prevu .pv3 em{animation:none}#end.pret:not(:disabled){box-shadow:0 0 0 4px #ffe07c}}
+/* Les petits boutons du combat portent leur touche, et les réglages restent à portée pendant la bataille en ville */
+html.bureau:not(.promenade) main #reglages3d{display:inline-flex!important}
+html.bureau #outils3d button,html.bureau #round #reliefLabels{display:inline-flex;align-items:center;gap:7px}
+html.bureau #round #reliefLabels[hidden]{display:none}
+html.bureau #recadre3d::after{content:"R"}html.bureau #reglages3d::after{content:"O"}html.bureau #reliefLabels::after{content:"N"}
+html.bureau :is(#recadre3d,#reglages3d,#reliefLabels)::after{font:700 11px/1 "Segoe UI",sans-serif;padding:3px 5px;border:1px solid #f7d89386;border-radius:4px;color:#ffe8b1}
+#editor #hero>div{flex:1;text-align:left;margin-left:14px}

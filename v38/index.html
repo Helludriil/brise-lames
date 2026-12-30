@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Brise-Lames · Port-à-Faux · V38 · voix elevenlabs.io</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081c28;color:#f6f2de;font:15px "Segoe UI",sans-serif;--gold:#ffce72;--a:#53ebd7;--b:#ff846c}
+main{height:100dvh;min-height:570px;display:grid;grid-template-rows:80px 1fr 132px;overflow:hidden}
+header,footer,.row,nav{display:flex;align-items:center;gap:12px}
+header{padding:0 3vw;background:#091d29;border-bottom:1px solid #33505a;justify-content:space-between;z-index:1}
+h1,h2,p{margin:0}h1{font: bold 22px Georgia;letter-spacing:1px}small,.tag{font:bold 11px "Segoe UI";letter-spacing:1.9px;text-transform:uppercase;color:#9eb4bb}
+button{color:inherit;background:#173643;border:1px solid #42606a;border-radius:12px;padding:10px;font:600 14px "Segoe UI",sans-serif;cursor:pointer;transition:background .15s,transform .15s;touch-action:manipulation}
+button:hover:enabled{background:#27505b;transform:translateY(-2px)}button:disabled{opacity:.42;cursor:default}
+button svg{vertical-align:middle}nav{gap:7px;position:absolute;left:50%;transform:translateX(-50%)}
+.medal{width:47px;height:47px;border:1px solid #ffffff30;background:#17343d;border-radius:12px;position:relative;display:grid;place-items:center}
+.medal:after{content:"";position:absolute;bottom:-2px;border-radius:2px;height:4px;width:62%;background:var(--team)}
+.selected{outline:2px solid var(--gold);outline-offset:3px;margin:0 7px;background:#38515a}.dead{filter:grayscale(1);opacity:.28}
+#sea{position:relative;min-height:0;background:radial-gradient(ellipse at center,#1d6970 0%,#104451 52%,#092837 94%)}
+#arena{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none}
+#round,#tide{position:absolute;top:24px;pointer-events:none}#round{left:3vw}#tide{right:3vw;text-align:right}
+#round b,#tide b{display:block;font: bold 22px Georgia;margin-top:3px}
+#hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#051c27ec;border:1px solid #54717a;border-radius:25px;padding:9px 18px;font-size:14px;text-align:center;pointer-events:none;width:max-content;max-width:96%}
+footer{justify-content:space-between;border-top:1px solid #54717a;padding:0 3vw;background:linear-gradient(#112e3b,#081b28);z-index:1}
+#card{width:215px}h2{font: bold 25px Georgia}#card p{margin:4px 0;font-weight:600}
+#actions{gap:8px}#actions button{position:relative;width:clamp(94px,10vw,138px);padding:7px 2px;display:grid;justify-items:center;gap:1px}
+kbd{position:absolute;top:6px;left:7px;font:12px monospace;color:#a6bec2}
+#actions svg{color:var(--gold)}#actions span{font-size:12px;color:#bcd3d5}
+#actions .on{background:#225459;border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.primary{background:linear-gradient(#ffda85,#efaf50);color:#322417;border:1px solid #ffe4a0;box-shadow:0 4px #a3672a;padding:15px 22px;font-size:16px}
+.primary:hover:enabled{background:#ffe3a3}
+dialog{background:#102e3b;color:inherit;border:1px solid #678188;border-radius:20px;max-width:min(480px,94vw);padding:28px;line-height:1.55}dialog p{margin:15px 0}dialog::backdrop{background:#03131ddb;backdrop-filter:blur(4px)}
+[data-p]{cursor:pointer}.float{animation:rise .75s forwards;pointer-events:none}@keyframes rise{to{transform:translateY(-36px);opacity:0}}
+@media(max-width:950px){.brand div,#portrait,#round small,#tide small{display:none}#card{width:155px}header,footer{padding:0 12px}.primary{padding:12px}#actions button{width:89px}footer{gap:5px}}
+@media(max-width:710px){main{grid-template-rows:62px 1fr 168px;min-height:560px}.brand{display:none}nav{position:static;transform:none;gap:4px}.medal{width:32px;height:35px}.medal svg{width:32px}.selected{margin:0 3px}header .row{gap:4px}header button{padding:6px}footer{display:grid;grid-template-columns:1fr auto;grid-template-rows:63px 98px}#actions{grid-area:2/1/3/3;justify-content:center}#actions button{width:23%;font-size:12px}#card{width:auto}#card h2{display:inline;font-size:18px}#card small{font-size:9px}#card p{font-size:13px}#round,#tide{top:8px}#round b,#tide b{font:600 14px "Segoe UI"}#hint{bottom:4px;font-size:12px;padding:6px 10px}kbd{display:none}}
+#sea{background:linear-gradient(#29213e,#665384 35%,#32646b 70%,#1b3842)}
+#grove{position:absolute;width:100%;height:100%;pointer-events:none}
+#arena{position:relative}
+header,footer{background:linear-gradient(#242036,#16162c);border-color:#896e53}
+button,.medal{background:#332e48;border-color:#675878}
+#actions .on{background:#264851}
+#round small,#tide small{color:#f5cf93}
+#actions button{width:clamp(86px,9vw,132px)}
+@media(max-width:1100px){#portrait{display:none}#card{width:163px}#actions{gap:4px}#actions button{font-size:12px}footer{padding:0 10px;gap:6px}}
+@media(max-width:820px){#actions button{width:75px;font-size:11px}.primary{padding:10px;font-size:14px}}
+@media(max-width:710px){#actions button{width:19%;height:83px;overflow-wrap:anywhere}#card{width:auto}#actions{gap:3px}#actions svg{width:23px}#actions span{font-size:10px}}
+#setup{color:#ffd98b;white-space:nowrap}
+#modal:has(select){width:min(580px,95vw);max-width:95vw}
+select{font:600 15px "Segoe UI";color:#fff;background:#27253e;border:1px solid #736689;border-radius:8px;padding:8px;max-width:100%}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.teams label{display:flex;align-items:center;gap:5px;margin:7px 0}
+.teams select{width:100%;min-width:0}
+#sea[data-map="1"] #grove{filter:hue-rotate(-48deg) brightness(1.35)}
+#sea[data-map="2"] #grove{filter:hue-rotate(110deg) saturate(1.6)}
+@media(max-width:1030px){.brand div{display:none}}
+@media(max-width:710px){#setup{font-size:0}#setup:before{content:'⚔';font-size:17px}#modal{padding:14px}.teams svg{display:none}.teams select{font-size:12px;padding:6px}.teams{gap:4px}header{gap:3px;padding:0 4px}}
+@media(max-width:380px){.medal,.medal svg{width:26px}}
+#arena .sword{transform-origin:25px -23px}
+@media(prefers-reduced-motion:no-preference){
+ .flame{transform-origin:33px -37px;animation:flame .47s ease-in-out infinite alternate}
+ .orb{animation:orb 1.15s ease-in-out infinite alternate}
+ @keyframes flame{from{transform:scale(.88,.9) rotate(-5deg)}to{transform:scale(1.05,1.12) rotate(6deg);fill:#ffcc58}}
+ @keyframes orb{to{transform:translateY(-5px);filter:drop-shadow(0 0 4px #dcaaff)}}
+}
+#difficulty{background:#242036;color:#ffda90;border:0;padding:2px 0;font-size:14px;cursor:pointer}
+#difficulty:disabled{opacity:.9}
+#modal:has(#opponent){width:min(590px,96vw)}
+#opponent{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
+#opponent button{padding:9px 3px}
+#opponent [aria-pressed=true]{color:#ffdc91;background:#43364a;border-color:#ffc969}
+#explain{min-height:44px;font-size:14px;color:#c6e7ea;margin:6px 0 12px}
+#modal:has(#opponent) p{font-size:14px;margin:9px 0}
+#modal:has(#opponent) .teams{margin:10px 0}
+#arena.auto [data-p]{cursor:wait}
+#end:disabled{opacity:.88;color:#242036}
+@media(max-width:550px){#opponent{grid-template-columns:1fr 1fr}}
+#wear{font-size:12px;color:#c3b9dd}
+#modal:has(#workshop){width:min(980px,96vw);max-width:96vw;max-height:96dvh;padding:20px 24px;background:linear-gradient(145deg,#282341,#13182c);border-color:#77638c}
+#workshop{display:grid;grid-template-columns:1fr 1.48fr 1fr;gap:14px;margin:12px 0}
+#editor{grid-column:2;grid-row:1;background:#15142a;border:1px solid #54466b;padding:10px 15px;border-radius:15px}
+#editor label,.match,#hero,.recruit{display:flex;align-items:center;gap:9px}
+#editor label,.match{justify-content:space-between;font-size:14px}
+#editor label{margin:5px 0;color:#c3bad5}
+#editor select{width:75%;font-size:14px;padding:6px}
+#hero{justify-content:center;font-size:15px}
+#bonus,#powers,.match,#details{font-size:13px;color:#cfcde1;line-height:1.35}
+#bonus{color:#ffda90;margin:10px 0}
+#powers div{border-top:1px solid #39334e;padding:5px 0}
+#powers b{color:#fff}
+#opponent{margin:8px 0}
+#explain{margin:0;min-height:0}
+.match label,.match button{white-space:nowrap}
+.roster{min-width:0}
+.roster strong{color:var(--camp);font:700 19px Georgia}
+.roster>div{font-size:14px;color:#e3ddf8}
+.meter{height:5px;background:#514966;border-radius:5px;overflow:hidden;margin:6px 0 11px}
+.meter div{height:100%;background:var(--camp)}
+.over .meter div{background:#ff7265}
+.over>div:first-of-type,#details.warn{color:#ff938c}
+.recruit{width:100%;text-align:left;background:#27253d;font-size:12px;color:#c2bcd5;font-weight:400;padding:10px 6px;margin-bottom:8px;line-height:1.55;border-color:#494360}
+.recruit svg{flex-shrink:0}
+.recruit[aria-pressed=true]{border-color:var(--camp);background:#33334e}
+.recruit b{font-size:15px;color:white}
+.recruit em{font-style:normal;color:var(--gold);margin-left:3px}
+.strip,#sample{font-size:12px;padding:7px 10px}
+.strip{width:100%;background:transparent}
+#modal:has(#workshop)>.row{justify-content:flex-end;margin-top:8px}
+#modal:has(#workshop) .primary{padding:10px 18px}
+@media(max-width:910px){
+ #workshop{grid-template-columns:1fr 1fr;gap:9px}
+ #editor{grid-row:2;grid-column:1/3}
+ .recruit{padding:4px;line-height:1.3}
+ #modal:has(#workshop){padding:14px}
+ .match{flex-wrap:wrap}
+}
+@media(max-width:710px){#wear{display:none}.recruit svg{width:32px}.recruit{gap:4px;font-size:11px}.recruit b{font-size:13px}.roster strong{font-size:15px}.strip{padding:4px}}
+#modal:has(#workshop){width:min(1150px,96vw);padding:16px 21px}
+#workshop{grid-template-columns:1fr 1.65fr 1fr}
+#editor{padding:9px 13px}
+#editor #hero{justify-content:space-between;font-size:14px}
+#editor #hero button,.pair button,#zero{font-size:12px;padding:7px}
+.loadout{display:grid;grid-template-columns:1fr 1fr;gap:3px 9px}
+#editor .loadout label{display:block;font-size:12px;margin:0}
+#editor .loadout select{width:100%;display:block;font-size:13px;padding:5px}
+#spells label{border-top:1px solid #49425e;padding:5px 0;font-size:12px;justify-content:start;margin:0;cursor:pointer}
+#spells b{margin-left:auto;color:var(--gold)}
+#spells input{accent-color:#58d4c7}
+.pair{display:flex;gap:4px;margin:7px 0}
+.pair input,.pair select{flex:1;min-width:0;background:#1a192f;color:white;font:13px "Segoe UI";border:1px solid #675878;border-radius:8px;padding:6px}
+.pair button:first-child{flex:1;color:var(--camp)}
+.recruit{padding:4px 6px;margin-bottom:4px}
+.intro{text-align:center;padding:35px 8px;line-height:1.55}
+#quick{margin-top:16px;color:var(--gold)}
+#history{font-size:13px;color:#cfcde1;margin-top:8px}
+summary{cursor:pointer}
+#order.many{gap:4px;max-width:48vw;overflow:auto;padding:6px}
+.many .medal,.many .medal svg{width:35px;height:36px;flex-shrink:0}
+@media(max-width:1050px){#workshop{grid-template-columns:1fr 1fr}#editor{grid-column:1/3;grid-row:2}#order.many{max-width:39vw}}
+@media(max-width:710px){#modal:has(#workshop){padding:12px}#order.many{max-width:55vw}.pair{flex-wrap:wrap}.pair select,.pair input{flex-basis:100%}.pair button{flex:1}.loadout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.recruit svg{display:none}#editor #hero{font-size:12px}}
+body{font-size:16px}
+#duel,#swap{padding:8px;font-size:13px}
+#duel{color:#ffdc91;border-color:#c9955c}
+select{appearance:none;padding-right:24px!important;background-image:linear-gradient(45deg,transparent 50%,#ddd 50%),linear-gradient(135deg,#ddd 50%,transparent 50%)!important;background-position:right 13px center,right 8px center!important;background-repeat:no-repeat!important;background-size:5px 5px!important}
+#editor .loadout select,#spells label,.pair select,.pair input,#bonus,#details{font-size:14px}
+#modal:has(#workshop) .match{flex-wrap:wrap}
+#modal:has(#workshop)>.row{position:sticky;bottom:-16px;background:#15182e;padding:9px 0}
+#workshop .pair select{min-width:100px}
+@media(max-width:710px){#workshop .pair select{font-size:12px}#editor .loadout select{font-size:12px}#modal:has(#workshop)>.row{bottom:-12px}#hint{font-size:12px}}
+#workshop .pair select{width:0}
+#hint{max-width:min(94%,760px)}
+@media(max-width:710px){#workshop .pair select{width:100%}#actions span{line-height:1.1}#actions button{font-size:11px}}
+#opponent{grid-template-columns:repeat(5,1fr)}
+#bots:not([hidden]),#stream:not([hidden]),#rates{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+#bots{padding:9px;background:#15192b;border-radius:12px}
+#bots label{font-weight:bold}#bots select{margin-left:6px}
+#stream{margin:auto}#stream button{font-size:15px;min-height:40px}
+#stream button[aria-pressed=true]{color:#10282f;background:#65e8d4;border-color:#65e8d4}
+#stream #pause{min-width:106px;background:#ffda90;color:#222238}
+#stream #score{width:100%;text-align:center;font-weight:600;letter-spacing:.3px;margin-bottom:4px}
+main.watching #actions,main.watching #end{display:none}
+@media(max-width:800px){#stream button{padding:7px;font-size:13px}#stream #pause{min-width:86px}}
+@media(max-width:710px){main.watching footer{grid-template-rows:55px 108px;grid-template-columns:1fr}#stream{gap:4px}#stream #score{font-size:12px;margin:0}#stream button{min-height:32px}#stream #rates{gap:4px}#stream #score{line-height:1.2}}
+@media(max-width:550px){#opponent{grid-template-columns:1fr 1fr}#opponent button:last-child{grid-column:span 2}#bots label{font-size:13px}#bots select{padding:5px}}
+#laboratory{border:1px solid #42737c;border-radius:12px;padding:10px 14px;background:#112335;margin-top:8px}
+#laboratory summary,.trait{color:#77f1da;font-weight:600;cursor:pointer}
+.trait{font-size:13px;margin:6px 0;cursor:default}
+.labControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#laboratory progress{width:100%;accent-color:#77f1da}
+#labTitle{color:var(--gold);margin:7px 0}
+#labStatus,#labTitle{font-size:14px;line-height:1.55}
+#replay{margin:8px 0;background:#77f1da;color:#102536}
+#analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+#analysis p{grid-column:1/-1;color:#cfd3e5}
+.stat{display:grid;grid-template-columns:1.6fr 1fr 66px 47px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid #ffffff19}
+.stat meter{width:100%}.stat b,.stat small{text-align:right}
+#actions.packed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;max-width:660px;gap:4px}
+#actions.packed button{width:100%;height:51px;font-size:12px;padding:4px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#actions.packed svg,#actions.packed kbd{display:none}
+@media(max-width:710px){#actions.packed button{font-size:11px;height:45px;padding:1px}#actions.packed span{font-size:10px}}
+/* Le comptoir des Brise-Lames */
+body{background:#211419;--gold:#ffcf74;color:#fff0ce}
+#sea{background:#49291f url("table.png") center/100% 100% no-repeat;isolation:isolate}
+#sea:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 55px #170e15aa}
+#sea[data-map="1"]:before{background:#1a477348}
+#sea[data-map="2"]:before{background:#c130132b}
+#arena{filter:drop-shadow(0 11px 6px #160809aa)}
+header,footer{background:linear-gradient(180deg,#3b2119,#22151b 74%,#281815);border-color:#b48046;box-shadow:inset 0 0 0 3px #201116,inset 0 0 0 4px #855532}
+h1,h2,#round b,#tide b{font-family:Georgia,serif;color:#ffdc94;text-shadow:0 2px #160d0a}
+button,#modal button:not(.primary):not([aria-pressed=true]){color:#ffeac4;background:linear-gradient(#56362a,#332024);border:1px solid #956443;box-shadow:inset 0 1px #ffdfa52e,0 2px #140b0b}
+button:hover:enabled,#modal button:hover:enabled{border-color:#fde5ab;filter:brightness(1.16)}
+#actions button.on,.primary,#modal .primary{background:linear-gradient(#ffda85,#d99a45);border-color:#ffe0a4;color:#351a14;text-shadow:none}
+#difficulty{background:#2c1a18}
+.medal{background:#241618;border:2px solid var(--team);box-shadow:0 2px #10090a}
+.medal.selected{outline:2px solid #ffdd87;outline-offset:3px}
+#round,#tide,#hint{color:#fff3da;border-radius:10px;background:#28181ae8;border:1px solid #b68750;box-shadow:0 3px 7px #11090460}
+#round,#tide{padding:9px 13px;top:14px}
+#round small,#tide small,small,#wear{color:#e3c9a8}
+#modal,#modal:has(#workshop){background:linear-gradient(135deg,#40251f,#23151a 70%);border:2px solid #c29561;color:#fff0d6}
+#modal .roster,#editor,#modal:has(#workshop)>.row,#bots{background:#27171a;border-color:#805238}
+#modal select,#modal input:not([type=checkbox]){background:#352326;color:#fff0cb;border-color:#936247}
+#modal p,#modal label,#modal #details{color:#efdbbf}
+#modal #opponent [aria-pressed=true]{background:#663a21;border-color:#ffce86}
+#modal.audio{width:min(430px,94vw)}
+.audio label{margin:18px 0;display:grid;grid-template-columns:1fr auto;gap:7px}
+.audio input[type=range]{width:100%;accent-color:#ffc45a;grid-column:span 2}
+#volume.muted{color:#e19b7c}
+@media(max-width:950px){#round,#tide{padding:5px 9px}#sea{background-size:cover}}
+@media(max-width:710px){#reset{display:none}#round,#tide{top:7px}#round b,#tide b{font-size:13px}#hint{width:max-content}#order{gap:2px}.medal.selected{outline-offset:0}}
+@media(max-width:365px){#order .medal,#order .medal svg{width:26px}}
+#actions .on span,#actions .on svg{color:#563015}
+#modal .recruit[aria-pressed=true]{background:#553728;box-shadow:inset 4px 0 var(--camp)}
+@media(max-aspect-ratio:4/5){
+ #sea:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(table.png) left top/190% auto no-repeat,url(table.png) right bottom/175% auto no-repeat;mask-image:linear-gradient(black,black 16%,transparent 34%,transparent 66%,black 84%);opacity:.84}
+}
+#banter{position:absolute;left:1.6%;bottom:63px;width:clamp(245px,24vw,365px);pointer-events:none;z-index:2}
+.quip{display:flex;align-items:center;gap:11px;border:2px solid #402319;box-shadow:0 0 0 2px #e3b362,0 5px 11px #16091288,inset 0 0 15px #ae6a2740;border-radius:12px 19px 15px 6px;background:linear-gradient(125deg,#f6d79e,#fff0c9);padding:10px 13px;color:#351b16;font:700 16px/1.26 Georgia,serif;text-align:left}
+.quip svg{background:#41281f;border:3px solid var(--camp);outline:2px solid #402219;flex:none;border-radius:50%;width:48px;height:48px}
+.quip b{display:block;color:#833a1a;font:800 11px/1.3 "Segoe UI",sans-serif;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+#modal .quip{margin:19px 3px;max-width:400px}
+#rueMot .quip{margin:14px auto 0;max-width:400px}
+@media(max-height:560px){#rueMot .quip{margin-top:8px}#rueMot .quip+.quip{display:none}}
+#jokes{margin:20px 0 10px;border:1px solid #805338;border-radius:12px}
+#jokes legend{color:#ffdc94;font-weight:bold}
+#jokes label{display:flex;gap:8px;align-items:center;margin:10px 0;cursor:pointer}
+#jokes input{accent-color:#68dbc8;width:17px;height:17px}
+#jokes p{font-size:13px;margin:6px 0}
+@media(prefers-reduced-motion:no-preference){.quip{animation:quipIn .22s ease-out}@keyframes quipIn{from{transform:translateY(7px) rotate(-2deg);opacity:0}}}
+@media(max-width:980px){#banter{bottom:51px;left:12px;width:230px}.quip{font-size:14px;padding:8px;gap:8px}.quip svg{width:37px;height:37px}}
+@media(max-width:710px){#banter{bottom:auto;top:48px;width:min(90%,350px);left:50%;transform:translateX(-50%)}}
+@media(max-height:620px) and (max-width:980px){#banter{top:auto;bottom:40px;width:220px;left:9px;transform:none}.quip{font-size:13px}.quip svg{display:none}}
+#modal.audio{width:min(470px,95vw);max-height:95dvh;padding:18px 22px}
+#modal.audio>label{margin:9px 0;gap:2px}
+#modal.audio #jokes{margin:10px 0;min-width:0;padding:4px 12px}
+#casting{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:7px;align-items:center;margin-top:12px}
+#casting select{max-width:100%;width:100%;padding:6px;font-size:14px}
+#casting>div:nth-child(2){grid-column:2/4}
+#trait{font:italic 14px Georgia,serif;color:#ffda8c;margin-top:4px}
+#timbre{grid-column:1/3}
+#excerpt{grid-column:1/-1;background:#f8dfac;border-left:4px solid #d09140;border-radius:4px 11px 11px 4px;color:#391e14;padding:9px 12px;margin:2px 0;font:700 15px/1.26 Georgia,serif}
+#modal.audio #audition{padding:7px 10px;color:#ffdc94}
+#modal.audio>.row{justify-content:end}
+@media(max-width:500px){#modal.audio{padding:12px}#modal.audio>label{margin:5px 0}#modal.audio button{font-size:13px}}
+#modal #demoChat{grid-column:1/-1;color:var(--gold);font-size:14px;padding:7px}
+#excerpt:has(.quip){padding:0;border:none;background:none}
+#modal #excerpt .quip{margin:4px 2px;font-size:15px;min-height:74px}
+#modal #excerpt .quip svg{width:39px;height:39px}
+#modal.audio #jokes label{margin:6px 0}
+#modal.audio>.row{position:absolute;top:11px;right:14px;margin:0}#modal.audio h2{padding-right:82px}#modal.audio #close{padding:7px 12px}
+#modal .quip+.quip{margin-top:-8px;margin-left:20px}
+#orders{padding:4px 10px;font-size:13px;border-color:#f0bb62;color:#ffdd91}
+.commands{display:flex;gap:6px;margin-top:8px}
+.commands button{flex:1;padding:8px 4px;font-size:14px}
+#modal .commands [aria-pressed=true],#modal #pack{background:#ffcf77;color:#34211b;border-color:#ffe8b1}
+.pet{padding:10px 12px;border:1px solid #946038;background:#25161a;border-radius:12px;margin:9px 0}
+.pet strong{color:#ffdc94}.pet .row{font-size:14px}
+#actions.packed.manySpells{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:710px){
+ #wear:has(#orders){display:inline-block;margin-left:6px}
+ #card:has(#orders) small{display:none}
+ #card:has(#orders) h2{font-size:15px}
+ #card:has(#orders) p{position:absolute;margin-top:5px;font-size:12px}
+ #orders{font-size:11px;padding:4px}
+ #actions.packed.manySpells button{font-size:10px}
+ .commands button{font-size:12px}
+}
+/* Crypte des écluses */
+#sea{background:#05363b;isolation:isolate}
+#sea:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;background:url(crypte.png) center/100% 100% no-repeat;mask-image:none}
+#sea[data-map="1"]:after{filter:hue-rotate(26deg) saturate(.7) brightness(1.13)}
+#sea[data-map="2"]:after{filter:sepia(.7) hue-rotate(-30deg) saturate(1.8)}
+#sea:before{z-index:-1;background:radial-gradient(ellipse at 50% 103%,#32dbc337,transparent 58%);box-shadow:inset 0 0 42px #050c20a6}
+#arena{filter:drop-shadow(0 10px 6px #001c23ab)}
+#arena .strike,#arena .attacking .idle{display:none}
+#arena .attacking .strike{display:inline}
+#arena .body{pointer-events:none}
+@keyframes foam{to{stroke-dashoffset:-57}}
+@keyframes ripple{50%{opacity:.52}to{stroke-dashoffset:76}}
+@keyframes ember{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}to{transform:translate(11px,-63px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .foam{animation:foam 3s linear infinite}
+ .halo{animation:ripple 3.2s linear infinite}
+ .cinder{position:absolute;background:#fff2ad;box-shadow:0 0 6px 2px #ff832e;width:3px;height:4px;pointer-events:none;border-radius:50%;animation:ember 2s infinite ease-out;z-index:-1}
+}
+header,footer{background:linear-gradient(180deg,#22363a,#111d27 73%,#102028);border-color:#ca9657;box-shadow:inset 0 0 0 3px #10141d,inset 0 0 0 4px #825e38}
+header button,footer button,#round,#tide,#hint,.medal{background:linear-gradient(#263b40f7,#11242afa);border-color:#96704b;color:#fff4d8}
+#round,#tide{border-radius:4px 4px 13px 13px;top:0;border-top:0;box-shadow:0 4px 0 #14151a9c,inset 0 -3px 0 #cf99583b}
+#hint{bottom:6px;border-radius:7px;box-shadow:0 2px 6px #001e27b0}
+.medal{border:2px solid var(--team);background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--team) 38%,#151920),#121924);border-radius:48% 48% 35% 35%}
+#actions button{box-shadow:inset 0 1px 0 #fff2cc25,0 3px #060e15;border-radius:8px;font-weight:650}
+#actions button:disabled{opacity:.65}
+#actions button:not(:disabled):hover{border-color:#ffe8b1;filter:brightness(1.15)}
+#actions button:not(.on) span{color:#d8cab2}
+#portrait{background:radial-gradient(closest-side,#946548,#161d26);border:2px solid #bf8d50;border-radius:50%}
+@media(min-width:1120px){
+ #actions.packed:not(.manySpells) button{padding-left:32px;font-size:13px}
+ #actions.packed:not(.manySpells) svg{display:block;position:absolute;left:8px;width:23px}
+ #actions.packed{gap:7px}
+}
+@media(min-width:951px){main{grid-template-rows:72px 1fr 126px}#round b,#tide b{font-size:19px}}
+@media(max-aspect-ratio:6/5){
+ #sea:after{background-size:cover;background-position:50% center}
+ #sea[data-map="1"]:before{filter:hue-rotate(26deg) saturate(.7) brightness(1.13)}
+ #sea[data-map="2"]:before{filter:sepia(.7) hue-rotate(-30deg) saturate(1.8)}
+ #sea[data-map]:before{background:url(crypte.png) left top/190% auto no-repeat,url(crypte.png) right bottom/180% auto no-repeat;mask-image:linear-gradient(black,black 9%,transparent 34%,transparent 67%,black 90%)}
+ .cinder{display:none}
+}
+@media(max-width:710px){#round,#tide{top:0}#arena{width:103%;margin-left:-1.5%}}
+.rune17{filter:drop-shadow(0 0 4px #ffe179)}
+@media(max-aspect-ratio:4/5){#sea[data-map]:before{mask-image:linear-gradient(black,black 10%,transparent 38%,transparent 65%,black 90%)}}
+#ranking{scroll-margin-top:12px}
+#ranking h3{color:#ffdc94;font: bold 22px Georgia;margin:18px 0 12px}
+#ranking p{font-size:14px;color:#cfdbe1;margin:10px 0}
+.trioScroll{overflow:auto;max-height:min(45vh,400px);border-radius:8px}
+.trioScroll table{border-spacing:0;width:100%;font-size:15px;background:#102832}
+.trioScroll td,.trioScroll th{padding:10px;text-align:right;white-space:nowrap}
+.trioScroll th{position:sticky;top:0;background:#27434b;color:#ffdf9a}
+.trioScroll :is(td,th):nth-child(2){text-align:left;white-space:normal;min-width:145px}
+.trioScroll tr:nth-child(even){background:#19353e}
+.trioScroll tr:hover{background:#285260}
+.trioScroll strong{color:#77f1da}
+.trioScroll span{color:#ffce72}
+</style><link rel="preload" as="image" href="expressions.png"><link rel="stylesheet" href="port.css?v=381">
+<link rel="stylesheet" href="vue3d/style.css?v=381"><script src="bureau.js?v=381"></script><script src="debug.js?v=381"></script>
+<style>/* Sur le Gué seulement, les commandes restent en dehors des cases. */
+@media(max-height:500px) and (min-aspect-ratio:3/2){
+ #sea:not(.plat):has(#voirCarte:not([hidden])) #hint{
+  left:calc(50% + 28px);max-width:calc(100% - 442px);line-height:1.16;font-size:11px;padding:4px 8px;white-space:normal
+ }
+}
+@media(max-aspect-ratio:4/5){
+  #sea:has(#voirCarte:not([hidden])) #outils3d{
+   top:calc(100% + 4px)!important;bottom:auto!important;left:0;right:0!important;
+   justify-content:center;pointer-events:none
+  }
+  #sea:has(#voirCarte:not([hidden])) #outils3d button{min-width:72px;pointer-events:auto}
+  #sea:has(#voirCarte:not([hidden])) #hint{
+   top:calc(100% + 45px);max-height:46px;line-height:1.2;font-size:12px;padding:6px 9px;overflow:auto
+  }
+  main:not(.repos):has(#voirCarte:not([hidden]))>footer{padding-top:96px}
+}
+@media(max-aspect-ratio:4/5) and (max-height:720px){
+  #sea:has(#voirCarte:not([hidden])) #outils3d{gap:4px}
+  #sea:has(#voirCarte:not([hidden])) #outils3d button{padding:3px 6px;min-height:28px}
+  #sea:has(#voirCarte:not([hidden])) #hint{top:calc(100% + 35px);font-size:11px;padding:4px 7px;max-height:36px}
+  main:not(.repos):has(#voirCarte:not([hidden]))>footer{padding-top:75px}
+}
+
+</style><link rel="stylesheet" href="rues/ville.css?v=381"><link rel="stylesheet" href="bureau.css?v=381"><script>document.documentElement.classList.add("promenade")</script><script src="rues/facades.js?v=381"></script><script src="rues/volumes.js?v=381"></script><script src="plein-ecran.js?v=381"></script><script>/* Anciens liens : invitations et exercices s'ouvrent dans la page du duel */if(/[?&](arene|demo|bots|bonus|choc|pm|relief|rejoindre)=/.test(location.search))location.replace("duel.html"+location.search)</script><link rel="stylesheet" href="menu.css?v=381"><link rel="stylesheet" href="parchemin.css?v=381">
+<section id="ronde" aria-label="Port-à-Faux">
+ <canvas tabindex="-1" id="rueVue" aria-label="La ville de Bernard à pied"></canvas>
+ <div id="rueHUD">
+ <div class="cartouche" id="rueLieu"><div class="disque"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.3"><circle cx="32" cy="12" r="6"/><path d="M32 18v34M16 24h32M6 35q4 17 26 20 20-3 26-20M5 45l1-11 11 4m30 0 11-4 1 11"/><circle cx="32" cy="32" r="29" stroke-width="1" stroke-dasharray="2 4"/></svg></div>
+ <div><small>Port-à-Faux</small><strong id="rueNom">Le Fanal</strong></div></div>
+ <div id="rueDanger"><i></i><span>Rue tranquille</span></div>
+ <div id="rueBoussole"><button id="rueBernard" type="button" aria-label="Bernard : sentir et changer ses mouvements" data-info="Bernard · B"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="4.6" r="2.3"/><circle cx="16" cy="4.6" r="2.3"/><path d="M8.6 7v4M15.4 7v4M5 15c0-3 3-4.500 7-4.500s7 1.500 7 4.500-3 5-7 5-7-2-7-5zM5 13.500 2 11M19 13.500l3-2.500M6 18l-3 3M18 18l3 3"/></svg></button><button id="ruePlan" aria-label="Ouvrir la carte des neuf quartiers"><canvas width="336" height="336" id="rueRadar"></canvas><span>Carte <kbd>M</kbd></span></button><button id="rueSon" aria-label="Activer ou couper la musique" data-info="Musique · N"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 17V6L20 3V15M9 9L20 6"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/><path id="barreSon" d="M3 3L22 22"/></svg></button><button id="rueAide" aria-label="Afficher les commandes" data-info="Aide · H">?</button><button id="rueMenu" aria-label="Menu principal" data-info="Menu · Échap">☰</button><button id="rueImage" aria-label="Image et commandes" data-info="Réglages · O">⚙</button></div>
+ <div id="rueEscorte"><div id="ruePortraits"></div><button id="rueEquipe">Équipe et objets <kbd>E</kbd></button><div class="jauge"><span>Bandes dispersées</span><b id="rueScore">0 / 9</b></div></div>
+ <aside id="rueObjectif" aria-label="Ton objectif"><button id="rueObjectifPlier" aria-label="Réduire ton objectif">×</button><div><small>Ton objectif</small><strong id="rueObjectifTitre"></strong><p id="rueObjectifTexte"></p>
+  <div id="rueObjectifFleche"><svg id="rueObjectifPointe" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 34 20 27 6 34z"/></svg><b id="rueObjectifDistance"></b></div><button id="rueObjectifCarte" hidden>Ouvrir la carte</button><em id="rueObjectifCompte"></em></div></aside>
+ <div id="rueGuide"><span data-geste="marche"><kbd>ZQSD</kbd> Marcher</span><span data-geste="course"><kbd>Maj</kbd> Courir</span><span data-geste="saut"><kbd>Espace</kbd> Sauter</span><span data-geste="souris" id="rueCam">Glisser pour tourner</span><span class="reste"><kbd>G</kbd> Geste</span><span class="reste"><kbd>H</kbd> Aide</span></div>
+ <div id="rueTactile"><div id="rueStick"><i></i></div><button id="rueBond">Saut</button></div>
+ </div>
+ <div id="rueIndication48" hidden><b>Le 48</b><span></span></div>
+ <button id="rueEntrer48" type="button" class="passage48" hidden><kbd>F</kbd><span>Entrer au 48</span></button>
+ <button id="rueSonner" type="button" class="passage48" hidden><kbd>F</kbd><span>Sonner la cloche</span></button>
+ <section id="rueSalle48" aria-label="Taverne du 48" hidden>
+  <div class="identite48"><b>48</b><div><small>Le Fanal</small><strong>La taverne</strong></div></div>
+  <div class="outils48"><button id="rueVue48" type="button" title="Changer de vue"><kbd>V</kbd><span>Vue libre</span></button>
+   <button id="rueSortir48" type="button" title="Revenir devant la porte"><kbd>Échap</kbd> Sortir</button></div>
+  <button id="rueAction48" type="button" class="passage48" hidden><kbd>F</kbd><span></span></button>
+  <div class="aide48"><kbd>ZQSD</kbd> Marcher　·　<span id="rueCam48">Glisser pour regarder</span>　·　<kbd>R</kbd> Recentrer</div>
+ </section>
+ <div id="rueSeuil48" role="status" hidden><small>Port-à-Faux</small><strong></strong></div>
+ <button id="rueEmbarquer" hidden><kbd>F</kbd><span>Prendre la grue</span></button>
+ <section id="rueGrue" aria-label="Le port suspendu" hidden>
+   <div class="cartouche" id="rueCapGrue">
+     <div><small id="rueSecteur">La Forge</small><strong id="rueEmplacement">Le port suspendu</strong></div>
+     <div id="rueLivre"><b>0</b> livraison</div>
+   </div>
+   <div id="rueAngles" class="cartouche" aria-label="Points de vue">
+     <button id="rueVuePont">Ponton</button><button id="rueVueRoue">Treuil</button><button id="rueVueLarge">Ensemble</button>
+   </div>
+   <div id="ruePupitre" class="cartouche">
+    <div id="rueSuivi"><div><strong id="rueEtape"></strong><span id="rueMetres"></span></div>
+     <div class="regle"><i id="rueCourse"></i></div><div id="rueConsigne" role="status"></div>
+    </div>
+    <div id="rueLeviers">
+      <button id="rueAction"></button><button id="rueAutre"></button>
+      <button id="ruePoser">Débarquer</button>
+    </div>
+   </div>
+ </section>
+ <button id="rueReessayer" hidden>Recharger le quartier</button>
+ <div id="rueAvis" role="status" hidden></div>
+ <div id="rueMasque" hidden>
+ <section id="ruePanneau" class="cartouche"><button id="rueFermer" aria-label="Fermer">×</button>
+ <small>Port-à-Faux</small><h2 id="rueTitre">Les neuf quartiers</h2>
+ <button id="rueAcces48" type="button">
+  <i>48</i><span><b>La taverne du 48</b><small>Le Fanal · Rejoindre la porte</small></span><kbd class="toucheLieu">T</kbd><em>›</em>
+ </button>
+ <button id="rueAccesGrue">
+  <svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 35h15M9 35V16l4-11 5 10v20M3 16h33L13 5M3 16l10-11m-4 11 9 10-9 9m9-19L9 26l9 9m13-19v9c5 0 5 8 0 8-2 0-3-1-3-3"/><circle cx="13" cy="5" r="2" fill="currentColor"/></svg>
+  <span><b>La grue de la Forge</b><small>Ponton suspendu · Grandes Réserves</small></span><kbd class="toucheLieu">G</kbd><i>›</i>
+ </button>
+ <details id="rueCollection"><summary id="rueCompteTrophees"></summary><div id="rueObjets"></div></details>
+   <div id="rueListe"></div>
+ <div id="rueInstructions" hidden>
+ <p><b>Ton but : libérer les neuf quartiers de la ville.</b> Les guetteurs surveillent les rues. Traverse leur champ de vision pour combattre, ou emprunte un détour. Bats leur bande et le quartier est libre.</p>
+ <dl class="auDoigt"><dt>Marcher</dt><dd>Le rond en bas à gauche</dd><dt>Courir</dt><dd>Pousse le rond à fond</dd><dt>Sauter</dt><dd>Le bouton Saut. Appui long pour sauter plus haut, deux fois pour le double saut</dd><dt>Caméra</dt><dd>Glisse le doigt sur l’image</dd><dt>Équipe</dt><dd>Le bouton « Équipe et objets »</dd><dt>Menu</dt><dd>Le bouton ☰ en haut à droite</dd><dt>Carte</dt><dd>Touche la boussole pour changer de quartier</dd></dl><dl class="auClavier"><dt><kbd>ZQSD</kbd></dt><dd>Marcher. WASD et les flèches aussi</dd><dt><kbd>Maj</kbd></dt><dd>Courir</dd><dt><kbd>Espace</kbd></dt><dd>Sauter. Appui long : plus haut. Deux fois : double saut. Trois sauts en courant : salto. Contre un mur : rebond. On grimpe et on court partout, toits compris</dd><dt><kbd>Souris</kbd></dt><dd>Un clic sur l’image et elle tourne la vue, Échap la rend. Molette : zoom</dd><dt><kbd>R</kbd></dt><dd>Remettre la vue derrière le héros</dd><dt><kbd>M</kbd></dt><dd>Carte. Puis 1 à 9 : un quartier, T : la taverne, G : la grue</dd><dt><kbd>E</kbd></dt><dd>Équipe, sorts et objets</dd><dt><kbd>F</kbd></dt><dd>Entrer au 48, examiner, embarquer, sonner la cloche</dd><dt><kbd>B</kbd></dt><dd>Bernard : ses mouvements et leurs réglages</dd><dt><kbd>G</kbd></dt><dd>Geste de l’équipe</dd><dt><kbd>N</kbd><kbd>O</kbd></dt><dd>Musique, réglages</dd><dt><kbd>Échap</kbd></dt><dd>Menu principal</dd><dt><kbd>F3</kbd></dt><dd>Mode debug</dd></dl>
+ <p><b>Le 48.</b> La taverne est au bout de la passerelle du Fanal. Devant la porte, F ou le bouton « Entrer au 48 ». Dans la salle, F examine et V change de vue.</p>
+ <p><b>Bernard.</b> La ville tient sur son dos : elle penche quand il marche. Au pied du beffroi, sa cloche lui donne le départ. <span class="auClavier">B ouvre ses mouvements et leurs réglages.</span><span class="auDoigt">Le petit crabe, sous la boussole, ouvre ses mouvements et leurs réglages.</span></p>
+ <p><b>La grue de la Forge.</b> F pour embarquer, E pour le treuil, F pour changer de sens.</p>
+ <p><b>En combat.</b> Les cases turquoise indiquent où marcher. <span class="auClavier">1 à 9 choisissent une action, le clic droit ou Échap l’annulent, Espace finit le tour.</span> Sur la carte, les guetteurs sont en orange.</p>
+ </div></section></div>
+ <button id="ruePasser" hidden>Passer la mise en place <kbd>Échap</kbd></button>
+ <div id="rueAnnonce" hidden><div class="cartouche"><small id="rueSurtitre"></small><strong id="rueTitreCombat"></strong><p id="rueDetail"></p><span id="rueAttente" role="status" hidden>Préparation du combat…</span></div></div>
+ <div id="rueChargement"><div class="ciel" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
+  <div class="logoJeu"><svg viewBox="-55 14 1010 274" role="img" aria-label="Brise-Lames"><defs><linearGradient id="orLogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".42" stop-color="#ffd35a"/><stop offset=".56" stop-color="#ffb02e"/><stop offset="1" stop-color="#ef7a1c"/></linearGradient></defs><path d="M120 246q55 -62 110 0q55 -62 110 0q55 -62 110 0q55 -62 110 0q55 -62 110 0q55 -62 110 0q-60 34-150 30t-180 6-180-6-150-30z" fill="#1c8fb0" stroke="#2b1408" stroke-width="9" stroke-linejoin="round"/><path d="M136 247q43 -44 86 0M246 247q43-44 86 0M356 247q43-44 86 0M466 247q43-44 86 0M576 247q43-44 86 0M686 247q40-42 78 0" fill="none" stroke="#e9fbff" stroke-width="10" stroke-linecap="round"/><g font-family="Georgia,serif" font-weight="700" font-style="italic" font-size="172" text-anchor="middle" letter-spacing="-5"><text x="450" y="194" fill="#2b1408" stroke="#2b1408" stroke-width="36" stroke-linejoin="round" paint-order="stroke">Brise-Lames</text><text x="450" y="178" fill="#fff3cf" stroke="#fff3cf" stroke-width="20" stroke-linejoin="round" paint-order="stroke">Brise-Lames</text><text x="450" y="178" fill="url(#orLogo)" stroke="#2b1408" stroke-width="11" stroke-linejoin="round" paint-order="stroke">Brise-Lames</text></g></svg></div>
+  <div class="flots" aria-hidden="true"><i class="v1"></i>
+   <svg class="yeux" viewBox="0 0 200 190"><g stroke="#2b1408" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path fill="#d9532b" d="M46 190q8-60 0-108l22-6q12 60 4 114zM132 190q-8-60 2-114l22 8q-10 50 0 106z"/><circle cx="56" cy="52" r="42" fill="#d9532b"/><circle cx="146" cy="52" r="42" fill="#d9532b"/><g fill="#fff0cc"><path d="M22 54a34 34 0 0 0 68 0zM112 54a34 34 0 0 0 68 0z"/></g></g><g class="prunelles" fill="#2b1408"><circle cx="56" cy="66" r="11"/><circle cx="146" cy="66" r="11"/><g fill="#fff"><circle cx="52" cy="62" r="3.6"/><circle cx="142" cy="62" r="3.6"/></g></g></svg>
+   <i class="v2"></i>
+   <svg class="barque" viewBox="0 0 150 150"><g stroke="#2b1408" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M74 14v92" fill="none"/><path fill="#fff0cc" d="M82 26q46 22 44 68-22 6-44 2z"/><path fill="#f1d59a" d="M68 34q-32 26-38 58 20 6 38 2z"/><path fill="#d3361f" d="M74 12l30 8-30 9z"/><path fill="#a35c29" d="M12 104h126q-8 32-34 36H50q-28-4-38-36z"/><path fill="none" stroke="#e2a137" d="M22 114h106"/></g></svg>
+   <i class="v3"></i></div>
+  <div class="attente"><span id="rueMessage">On ouvre les portes du Fanal…</span><progress id="rueProgres" max="4" value="0.2"></progress></div></div>
+</section>
+<section id="menuPort" class="racine" aria-label="Menu principal" hidden>
+ <div class="logoJeu" id="menuLogo"><svg viewBox="-55 14 1010 274" role="img" aria-label="Brise-Lames"><defs><linearGradient id="orLogo2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".42" stop-color="#ffd35a"/><stop offset=".56" stop-color="#ffb02e"/><stop offset="1" stop-color="#ef7a1c"/></linearGradient></defs><path d="M120 246q55 -62 110 0q55 -62 110 0q55 -62 110 0q55 -62 110 0q55 -62 110 0q55 -62 110 0q-60 34-150 30t-180 6-180-6-150-30z" fill="#1c8fb0" stroke="#2b1408" stroke-width="9" stroke-linejoin="round"/><path d="M136 247q43 -44 86 0M246 247q43-44 86 0M356 247q43-44 86 0M466 247q43-44 86 0M576 247q43-44 86 0M686 247q40-42 78 0" fill="none" stroke="#e9fbff" stroke-width="10" stroke-linecap="round"/><g font-family="Georgia,serif" font-weight="700" font-style="italic" font-size="172" text-anchor="middle" letter-spacing="-5"><text x="450" y="194" fill="#2b1408" stroke="#2b1408" stroke-width="36" stroke-linejoin="round" paint-order="stroke">Brise-Lames</text><text x="450" y="178" fill="#fff3cf" stroke="#fff3cf" stroke-width="20" stroke-linejoin="round" paint-order="stroke">Brise-Lames</text><text x="450" y="178" fill="url(#orLogo2)" stroke="#2b1408" stroke-width="11" stroke-linejoin="round" paint-order="stroke">Brise-Lames</text></g></svg></div>
+ <button id="menuAppui" type="button"><span>Appuie pour commencer</span></button>
+ <div class="grimoire"><img class="rouleau" src="interface/rouleau.webp" alt="" draggable="false"><div class="feuillet"><p id="menuRubrique" hidden></p><nav id="menuPanneaux" aria-label="Menu"></nav></div><img class="rouleau bas" src="interface/rouleau.webp" alt="" draggable="false"></div>
+ <span id="menuPied">Port-à-Faux, sur le dos de Bernard<small>Ville, quartiers et gobelins : Victor · Voix de Rouille : elevenlabs.io</small></span></section>
+<div id="voletVague" aria-hidden="true" hidden><i></i><b></b></div>
+<div id="filmPort" hidden></div>
+<div id="ruePause" hidden><strong id="rueArene"></strong><button id="rueSortie">Se replier</button></div>
+<div id="rueResultat" hidden><div id="rueFete" aria-hidden="true"></div><section class="cartouche"><small id="rueIssue">Victoire</small><h2 id="rueTexte"></h2><p id="rueBilan"></p><div id="rueMot" hidden></div><div id="rueButin" hidden></div><div id="rueNeuf" hidden></div><button id="rueRetour">Reprendre la route</button></section></div>
+<main>
+<div id="distance" role="status" hidden></div><header><div class="row brand"><svg width="44" height="48" viewBox="0 0 44 48" fill="none" stroke="#ffce72" stroke-width="3"><path d="M7 32Q12 28 12 17Q12 7 22 7T32 17Q32 26 38 32ZM17 36Q22 45 27 36M22 7V2M14 24H30M3 16L7 18M37 18L41 16"/></svg><div><h1>BRISE-LAMES</h1><select id="difficulty" aria-label="Mode de jeu et difficulté" title="Changer de mode sans recommencer"></select></div></div><nav id="order" aria-label="Ordre de jeu"></nav>
+<div class="row"><button id="setup" title="Nouveau match" aria-label="Nouveau match">⚔ Nouveau match</button><button id="abandon" title="Abandonner le combat" aria-label="Abandonner le combat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 22V3"/><path d="M5 4q4-3 8 0t7 0v9q-3 3-7 0t-8 0z" fill="currentColor"/></svg></button><button id="help" aria-label="Règles" title="Règles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 16v2"/></svg></button><button id="avis" title="Donner mon avis" aria-label="Donner mon avis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg></button><button id="volume" aria-label="Musique, bruitages et répliques" title="Musique, bruitages et répliques"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><button id="reset" title="Nouveau match" aria-label="Nouveau match"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 3v7h7"/></svg></button></div></header>
+<section id="sea"><i class="cinder" style="left:10%;top:10%;animation-delay:-0s;animation-duration:1.6s"></i><i class="cinder" style="left:24.425618083288686%;top:22%;animation-delay:-0.39s;animation-duration:1.8800000000000001s"></i><i class="cinder" style="left:84.50022716950825%;top:55%;animation-delay:-0.78s;animation-duration:2.16s"></i><i class="cinder" style="left:10.155232008865854%;top:10%;animation-delay:-1.17s;animation-duration:2.4400000000000004s"></i><i class="cinder" style="left:22.66751725516128%;top:22%;animation-delay:-1.56s;animation-duration:1.6s"></i><i class="cinder" style="left:82.44518329787054%;top:55%;animation-delay:-1.9500000000000002s;animation-duration:1.8800000000000001s"></i><i class="cinder" style="left:9.692642951981181%;top:10%;animation-delay:-2.34s;animation-duration:2.16s"></i><i class="cinder" style="left:24.22268525859067%;top:22%;animation-delay:-2.73s;animation-duration:2.4400000000000004s"></i><i class="cinder" style="left:84.58829407128572%;top:55%;animation-delay:-3.12s;animation-duration:1.6s"></i><i class="cinder" style="left:10.453330333765932%;top:10%;animation-delay:-3.5100000000000002s;animation-duration:1.8800000000000001s"></i><i class="cinder" style="left:22.901576778021692%;top:22%;animation-delay:-3.9000000000000004s;animation-duration:2.16s"></i><i class="cinder" style="left:82.40001077279423%;top:55%;animation-delay:-4.29s;animation-duration:2.4400000000000004s"></i><i class="cinder" style="left:9.40976979019952%;top:10%;animation-delay:-4.68s;animation-duration:1.6s"></i><i class="cinder" style="left:23.962183740509307%;top:22%;animation-delay:-5.07s;animation-duration:1.8800000000000001s"></i><i class="cinder" style="left:84.58966809126436%;top:55%;animation-delay:-5.46s;animation-duration:2.16s"></i><svg id="arena" viewBox="-551 -354 1102 685" aria-label="Port-à-Faux · arène tactique"></svg>
+<div id="round"><small>Le gué des runes</small><b id="num"></b><button type="button" id="reliefLabels">Niveaux : utiles</button></div><div id="tide"><small>Fin de manche</small><b id="water"></b></div><div id="banter" aria-live="polite" aria-atomic="true"></div><div id="hint" role="status"></div><aside id="conseil" role="status" hidden></aside><aside id="tuto" class="conseil" hidden></aside><button id="pile" type="button" hidden></button></section>
+<footer><div class="row"><div id="portrait"></div><div id="card"></div></div><div id="actions" class="row"></div><button id="end" class="primary">Fin du tour</button><div id="stream" hidden>
+<div id="score"></div><button id="pause" title="Lecture ou pause (Espace)">Ⅱ Pause</button>
+<button id="step" title="Avancer d’une action (flèche droite)">Action suivante ▸</button>
+<div id="rates" role="group" aria-label="Vitesse de lecture"><button data-rate="0.5">×0,5</button><button data-rate="1">×1</button><button data-rate="2">×2</button><button data-rate="4">×4</button></div>
+</div></footer>
+</main><section id="accueil" aria-label="Accueil" hidden></section><dialog id="modal"></dialog>
+<script>/* Essais : ?relief=0 terrain plat, ?pm=4 quatre PM */{const q=new URLSearchParams(location.search);globalThis.reglages={relief:q.get("relief")!=="0",mp:q.get("pm")==="4"?4:3,bonus:["B","C"].includes(q.get("bonus"))?q.get("bonus"):"A",step:q.get("choc")==="1"}}</script><script src="son.js?v=381"></script><script src="fiches.js?v=381"></script><script src="anime.js?v=381"></script><script>Anime.dessin=()=>''</script><script src="effets.js?v=381"></script><script src="combat.js?v=381"></script><script src="sorts.js?v=381"></script><script src="ia.js?v=381"></script><script src="reparties.js?v=381"></script><script src="labo-local.js?v=381"></script><script src="exemples.js?v=381"></script><script src="paysage.js?v=381"></script><script>Paysage.draw=Paysage.obstruction=()=>''</script><script src="aide.js?v=381"></script><script src="placement.js?v=381"></script><script src="pose.js?v=381"></script><script src="liaison.js?v=381"></script><script src="distance.js?v=381"></script><script src="accueil.js?v=381"></script><script src="jeu.js?v=381"></script>
+<script>window.PAQUETS='vue3d/persos/'</script>
+<script src="rues/traces.js?v=381"></script><script src="rues/sommet.js?v=381"></script><script src="rues/pierre.js?v=381"></script><script src="rues/yeux.js?v=381"></script><script src="vue3d/code.js?v=381"></script><script src="rues/port.js?v=381"></script><script src="rues/ouvrir.js?v=381"></script></html>

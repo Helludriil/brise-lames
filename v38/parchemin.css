@@ -1,0 +1,237 @@
+/* V38 : le parchemin. Une seule matière pour toute l'interface : papier, encre, rouleaux, ruban, cire.
+   Les pièces dessinées sont dans interface/ (faites par sources/interface/fabriquer.mjs). Chargé en dernier : il a le dernier mot. */
+:root{--encre:#2b1408;--plume:#4a1f0c;--sepia:#7b4a22;--cire:#a3321b;--mer:#14616c;--papier:#f3dfae;
+ --feuille:url(interface/papier.webp) 90 fill/34px stretch;--simple:url(interface/papier-simple.webp) 60 fill/22px stretch;
+ --petit:url(interface/papier-petit.webp) 40 fill/14px stretch;--bouton:url(interface/papier-bouton.webp) 30 fill/11px stretch;
+ --rubanMer:url(interface/ruban-mer.webp) 24 60 fill/11px 30px stretch;--rubanCire:url(interface/ruban-cire.webp) 24 60 fill/11px 30px stretch}
+
+/* ---------- le logo */
+.logoJeu{pointer-events:none}.logoJeu svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 .5vh .9vh #04202c70)}
+
+/* ---------- l'écran de chargement : ciel, îles et vagues en aplats, une barque qui avance avec le travail fait */
+#ronde #rueChargement{--f:.05;display:block;overflow:hidden;padding:0;backdrop-filter:none;z-index:100;background:linear-gradient(#0f7fd8,#5fb9ee 38%,#b4e8ff 66%)}
+#ronde #rueChargement[hidden]{display:none}html.bureau #rueChargement>*{zoom:1}
+#rueChargement i{position:absolute;left:0;background-repeat:repeat-x;background-size:auto 100%;animation:defile var(--d) linear infinite;will-change:transform}
+#rueChargement :is(.ciel,.flots){opacity:0;transition:opacity .35s}#rueChargement.peint :is(.ciel,.flots){opacity:1}
+#rueChargement .c1{bottom:34vh;height:30vh;width:calc(100vw + 142.9vh);--p:142.9vh;--d:150s}
+#rueChargement .c2{bottom:29vh;height:46vh;width:calc(100vw + 147.2vh);--p:147.2vh;--d:95s}
+#rueChargement .c3{bottom:27vh;height:13vh;width:calc(100vw + 147.9vh);--p:147.9vh;--d:60s}
+@keyframes defile{to{transform:translateX(calc(-1*var(--p)))}}
+#rueChargement .logoJeu{position:absolute;left:50%;top:7vh;width:min(64vh,86vw);translate:-50% 0;z-index:3}
+#rueChargement .flots{position:absolute;inset:auto 0 0;height:32vh}
+#rueChargement .v1{bottom:9vh;height:20vh;width:calc(100vw + 93.1vh);--p:93.1vh;--d:26s}
+#rueChargement .v2{bottom:2vh;height:19vh;width:calc(100vw + 81vh);--p:81vh;--d:17s}
+#rueChargement .v3{bottom:-9vh;height:20vh;width:calc(100vw + 73.1vh);--p:73.1vh;--d:11s}
+#rueChargement .yeux{position:absolute;right:13vw;bottom:15vh;height:21vh;width:auto;transform:translateY(calc((1 - var(--f))*74%));transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+#rueChargement .prunelles{transform:translateX(calc((var(--f) - 1)*13px));transition:transform .9s ease-out}
+#rueChargement .barque{position:absolute;left:calc(8vw + var(--f)*58vw);bottom:12.5vh;height:15vh;width:auto;transition:left .9s cubic-bezier(.3,.1,.3,1);animation:tangue 2.3s ease-in-out infinite alternate;transform-origin:50% 92%}
+@keyframes tangue{from{transform:rotate(-6deg) translateY(.5vh)}to{transform:rotate(5deg) translateY(-.7vh)}}
+#ronde #rueChargement .attente{position:absolute;left:50%;bottom:2.4vh;translate:-50% 0;z-index:4;display:grid;justify-items:center;gap:6px;padding:0;border:14px solid;border-image:var(--petit);color:var(--plume);font:italic 700 clamp(15px,2.1vh,22px)/1.2 Georgia,serif;text-shadow:none;min-width:min(330px,80vw);text-align:center}
+#ronde #rueChargement .attente span{display:block;padding:0 8px}
+#ronde #rueChargement progress{width:100%;height:5px;background:#7b4a2238;box-shadow:none;border-radius:3px}#ronde #rueChargement progress::-webkit-progress-value{background:var(--cire);border-radius:3px;transition:width .6s}#ronde #rueChargement progress::-moz-progress-bar{background:var(--cire)}
+#rueRecharger{color:var(--plume)}
+
+/* ---------- le volet : une grande vague plate passe devant et cache le changement de décor */
+#voletVague{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden}#voletVague[hidden]{display:none}
+#voletVague i,#voletVague b{position:absolute;left:-6vw;right:-6vw}
+#voletVague i{top:0;height:23vh;background:var(--vague) repeat-x 0 0/auto 100%}#voletVague b{top:22.6vh;bottom:-60vh;background:linear-gradient(#137ba3,#0c5f86 60%,#0a4766)}
+
+/* ---------- le titre et le menu */
+#ronde~#menuPort,#menuPort{position:fixed;inset:0;z-index:62;overflow:hidden auto;background:none;color:var(--plume);scrollbar-width:none;transition:opacity .28s}
+#menuPort.part{opacity:0;pointer-events:none}
+#menuLogo{position:fixed;left:50%;top:3.2vh;width:min(70vh,86vw);translate:-50% 0;z-index:2;transform-origin:0 0;transition:left .7s cubic-bezier(.5,0,.2,1),top .7s cubic-bezier(.5,0,.2,1),width .7s cubic-bezier(.5,0,.2,1),translate .7s cubic-bezier(.5,0,.2,1)}
+#menuPort.titre #menuLogo{animation:poseLogo .75s cubic-bezier(.2,1.5,.4,1) .25s both}
+@keyframes poseLogo{from{opacity:0;transform:translateY(-9vh) scale(.94)}}
+#menuPort.ouvert #menuLogo{left:clamp(12px,3.4vw,76px);top:2.2vh;width:min(46vh,430px,90vw);translate:0 0}
+#menuPort #menuAppui{position:fixed;left:50%;bottom:4.2vh;translate:-50% 0;border:12px solid;border-width:12px 38px;border-image:var(--rubanCire);background:none;border-radius:0;padding:6px 14px;color:#fff3d6;font:italic 700 clamp(20px,3.1vh,34px)/1.15 Georgia,serif;text-shadow:0 2px 0 #5a120a;cursor:pointer;white-space:nowrap;box-shadow:none;animation:poseAppui .5s cubic-bezier(.2,1.5,.4,1) .8s both}
+#menuPort #menuAppui span{display:block;animation:clignote 1.5s ease-in-out infinite}@keyframes clignote{0%,58%{opacity:1}80%{opacity:.25}100%{opacity:1}}@keyframes poseAppui{from{opacity:0;transform:translateY(5vh)}}
+#menuPort #menuAppui:hover{filter:brightness(1.1)}#menuPort:not(.titre) #menuAppui,#menuPort.titre :is(.grimoire,#menuPied){display:none}
+.grimoire{position:absolute;left:clamp(14px,4vw,92px);top:clamp(96px,19.6vh,210px);width:min(430px,calc(100vw - 28px));padding-bottom:30px}
+.grimoire .rouleau{position:absolute;left:-26px;top:-28px;width:calc(100% + 52px);height:60px;z-index:2;pointer-events:none;filter:drop-shadow(0 5px 5px #0005)}
+.grimoire .rouleau.bas{top:auto;bottom:2px}
+.feuillet{position:relative;border:34px solid;border-width:30px 30px 36px;border-image:var(--feuille);min-height:200px;filter:drop-shadow(0 9px 12px #04202c66)}
+#menuPort #menuRubrique{margin:8px 4px 6px;font:italic 700 27px/1.1 Georgia,serif;color:var(--cire);text-align:center;text-shadow:none;border-bottom:2px solid #7b4a2255;padding-bottom:9px}
+#menuPort #menuPanneaux{display:grid;gap:2px;margin:6px 0 4px;padding:0;position:static;transform:none;width:100%}
+#menuPort .panneau{position:relative;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:13px;width:100%;min-height:58px;padding:8px 10px 9px 44px;box-sizing:border-box;border:0;border-bottom:1.5px dashed #7b4a2244;border-radius:4px;background:none;box-shadow:none;color:var(--plume);text-align:left;cursor:pointer;transition:background .14s,transform .14s;transform:none;letter-spacing:0;text-transform:none}
+#menuPort .panneau:last-child{border-bottom-color:transparent}
+#menuPort .panneau .embleme{width:36px;height:36px;fill:none;stroke:var(--sepia);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .14s}
+#menuPort .mots b{display:block;font:italic 700 24px/1.12 Georgia,serif;color:var(--plume);text-shadow:0 1px 0 #fff3cfcc;letter-spacing:-.01em}
+#menuPort .mots small{display:block;font:600 14px/1.3 "Segoe UI",sans-serif;color:#6d431f;letter-spacing:0;text-transform:none;margin-top:2px;text-shadow:none}
+#menuPort .panneau .pince{position:absolute;left:0;top:50%;width:38px;height:32px;margin-top:-16px;opacity:0;transform:translateX(-12px);transition:opacity .12s,transform .16s cubic-bezier(.3,1.8,.5,1)}
+#menuPort .panneau:is(:hover,:focus-visible){background:linear-gradient(90deg,#a3321b2b,#a3321b12 70%,transparent);outline:none}
+#menuPort .panneau:is(:hover,:focus-visible) .embleme{stroke:var(--cire)}#menuPort .panneau:is(:hover,:focus-visible) b{color:#8c2412}
+#menuPort #menuPanneaux:not(:hover) .panneau:focus .pince,#menuPort .panneau:hover .pince{opacity:1;transform:none;animation:pointe .62s ease-in-out infinite alternate}@keyframes pointe{to{transform:translateX(5px)}}
+#menuPort .panneau:active{transform:translateX(3px)}
+#menuPort .panneau.or{margin:3px -10px 6px -10px;width:calc(100% + 20px);border:11px solid;border-width:9px 28px;border-image:var(--rubanMer);padding:4px 0 5px 26px}
+#menuPort .panneau.or:is(:hover,:focus-visible){background:none;filter:brightness(1.12)}#menuPort .panneau.or .embleme{stroke:#ffe29a}#menuPort .panneau.or b{color:#fff6dd;text-shadow:0 2px 0 #0b3b44}#menuPort .panneau.or small{color:#d8f4ee}#menuPort .panneau.or .pince{left:-14px}
+#menuPort .panneau.petit{min-height:44px;padding-block:5px}#menuPort .panneau.petit .embleme{width:26px;height:26px;margin-left:5px}#menuPort .panneau.petit b{font-size:19px}
+#menuPort .panneau.sur{background:#a3321b30}#menuPort .panneau.sur b{color:var(--cire)}
+#menuPort #menuPied{position:fixed;right:22px;bottom:14px;left:auto;text-align:right;font:italic 15px Georgia,serif;color:#fff8e4;text-shadow:0 1px 3px #04304a,0 0 9px #04304a;background:none;padding:0}
+#menuPied small{display:block;font:600 12px/1.4 "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:inherit}
+html.bureau :is(.grimoire,#menuAppui){zoom:var(--ui)}html.bureau .grimoire{top:calc(max(96px,19.6vh)/var(--ui))}
+@media(max-aspect-ratio:1/1){.grimoire{left:50%;translate:-50% 0;top:19vh}#menuPort.ouvert #menuLogo{left:50%;translate:-50% 0;width:min(74vw,40vh)}#menuPort #menuPied{left:0;right:0;text-align:center;bottom:8px}#rueChargement .logoJeu{top:11vh}#rueChargement .barque{left:calc(4vw + var(--f)*46vw)}#rueChargement .yeux{right:4vw}}
+@media(max-height:520px){#menuPort.ouvert #menuLogo{width:min(200px,40vw);top:4px}.grimoire{top:74px;width:min(620px,94vw)}#menuPort #menuPanneaux{grid-template-columns:1fr 1fr}#menuPort .panneau{min-height:48px;padding-left:12px}#menuPort .panneau.or{margin:0;width:100%}#menuPort .mots b{font-size:19px}#menuPort .mots small{font-size:12px}#menuPort #menuPied{display:none}}
+@media(prefers-reduced-motion:reduce){#rueChargement :is(i,.barque),#menuPort *{animation:none!important;transition:none!important}}
+#ronde #rueSansAttendre{border:11px solid;border-image:var(--bouton);background:none;border-radius:0;color:var(--plume);font:italic 700 17px Georgia,serif;padding:2px 12px;cursor:pointer;box-shadow:none;margin-top:4px}
+
+/* ==================== Partout ailleurs : le même papier ====================
+   Tranche / largeur / débord : la bordure en image ne change aucune mesure de l'ancienne interface */
+:root{--pPetit:url(interface/papier-petit.webp) 40 fill/14px/4px stretch;--pBouton:url(interface/papier-bouton.webp) 30 fill/10px/2px stretch;
+ --pSimple:url(interface/papier-simple.webp) 60 fill/20px/6px stretch;--pRouleaux:url(interface/parchemin.webp) 130 fill/54px/34px stretch;
+ --pMer:url(interface/ruban-mer.webp) 24 60 fill/10px 26px/3px 10px stretch;--pCire:url(interface/ruban-cire.webp) 24 60 fill/10px 26px/3px 10px stretch}
+#ronde,#rueResultat,#ruePause{--or:#a3321b;--ivoire:#4a1f0c;--nuit:#f7e6bd;--trait:#7b4a2277}
+/* Les papiers */
+#ronde :is(.cartouche,#rueGuide,#rueAvis,#rueObjectif,#rueIndication48,#ruePasser,#ruePasserIntro,#rueDanger,#rueEquipe),#ronde #rueEscorte .jauge,#ronde #ruePlan span,#rueResultat .cartouche,#ruePause,#modal .quip{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;color:var(--plume);text-shadow:none}
+#ronde :is(#rueLieu,#rueCapGrue,#rueAngles,#ruePupitre,#rueGuide,#rueAvis,#rueIndication48),#ruePause{border-image:var(--pPetit)}
+#ronde :is(#rueObjectif,#panneauBernard),#ronde #rueAnnonce .cartouche{border-image:var(--pSimple)}
+#ronde #ruePanneau,#rueResultat .cartouche{border-image:var(--pRouleaux)}
+#ronde :is(#rueDanger,#rueEquipe,#ruePasser,#ruePasserIntro),#ronde #rueEscorte .jauge,#ronde #ruePlan span{border-image:var(--pBouton)}
+#ronde :is(small),#rueResultat small{color:var(--cire)}
+#ronde :is(h2,strong),#rueResultat h2{color:var(--plume);text-shadow:0 1px 0 #fff3cfaa}
+/* Les touches */
+#ronde kbd,html.bureau #ronde kbd{color:var(--plume);background:#fffaf0;border:1.5px solid #7b4a22;box-shadow:0 2px 0 #7b4a22aa;border-radius:4px}
+/* Le nom du quartier */
+#rueLieu .disque{color:var(--cire)}#rueLieu strong{font-style:italic}
+#ronde #rueDanger{padding:6px 14px 7px;font-weight:700}#rueDanger i{background:#3f8f3a;box-shadow:0 0 0 1.5px #2b140866}
+#ronde #rueDanger.risque{border-image:var(--pCire);color:#fff1cf;padding-inline:22px}#rueDanger.risque i{background:#ffcf5c}
+#rueObjectif::before{display:none}#rueObjectif small{color:var(--mer)}#ronde #rueObjectifPlier{color:#7b4a22}
+#ronde #rueObjectifCarte{border:1px solid transparent;border-image:var(--pMer);background:none;border-radius:0;padding:9px 22px;color:#fff6dd}
+/* La boussole : cuivre et vieille carte */
+#ronde #ruePlan{border-color:#9a5a26;box-shadow:0 0 0 2.5px var(--encre),inset 0 0 0 2px #ffdf96,0 6px 13px #0006}
+#rueRadar{border:2px solid var(--encre);box-sizing:border-box;box-shadow:inset 0 0 14px #7b4a2299}
+#ronde #ruePlan span{padding:5px 14px 6px;bottom:-15px;font:italic 700 15px/1.1 Georgia,serif}
+#ronde :is(#rueAide,#rueMenu,#rueImage,#rueSon,#rueBernard){background:radial-gradient(circle at 36% 28%,#fffaf0,#f4dda8 62%,#d9ae69);border:2px solid var(--encre);color:var(--plume);box-shadow:0 2px 0 #2b140899,0 4px 7px #0004}
+#ronde :is(#rueAide,#rueMenu,#rueImage,#rueSon,#rueBernard):hover{color:var(--cire);filter:none;background:radial-gradient(circle at 36% 28%,#fff,#ffe9b4 62%,#e6bd78)}
+html.bureau [data-info]::after{border:1px solid transparent;border-image:var(--pBouton);background:none;border-radius:0;color:var(--plume);padding:7px 13px}
+/* L'équipe */
+#ronde #ruePortraits :is(.visage,img){border-color:var(--encre);box-shadow:inset 0 0 0 2px #2b1408,0 0 0 2.5px #e2a137,0 0 0 4.5px var(--encre);background:#f0d59b}
+#ronde #rueEquipe{padding:8px 12px 9px;font:italic 700 15px/1.1 Georgia,serif}
+/* La barre des touches */
+html #rueGuide{padding:11px 17px 12px}#rueGuide #rueCam{border-color:#7b4a2255}
+#ronde #rueAvis{padding:10px 24px 12px;font:italic 700 18px/1.25 Georgia,serif}
+/* Les fenêtres de la ville */
+#ronde #rueMasque{background:#2b14084d;backdrop-filter:none}
+#ronde #ruePanneau{max-height:calc(100dvh - 96px);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7b4a2299 transparent;animation:poseParchemin .3s cubic-bezier(.2,1.3,.4,1) both}html.bureau #ronde #ruePanneau{max-height:calc(var(--haut) - 96px)}
+@keyframes poseParchemin{from{opacity:0;transform:translateY(22px) scale(.97)}}
+#ronde #ruePanneau h2{font-size:33px;font-style:italic;margin-top:2px}#ronde #rueFermer{color:var(--cire);top:4px}
+#rueCollection{border:0;border-bottom:1.5px dashed #7b4a2255;border-radius:0;background:none;color:var(--plume)}
+#rueObjets div,#rueButin{background:#7b4a221f;color:var(--plume)}#rueObjets .manquant{color:#8b6a45;background:#7b4a2210}#ronde #rueObjets small,#rueButin small,#rueListe p,#ronde #rueListe small{color:#6d431f}
+#ronde #rueListe button,#ronde :is(#rueAcces48,#rueAccesGrue){background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);color:var(--plume);padding:10px 14px}
+#ronde #rueListe button:hover,#ronde :is(#rueAcces48,#rueAccesGrue):hover{background:none;filter:brightness(1.05) saturate(1.15)}
+#ronde #rueListe button:is(:hover,:focus-visible) b,#ronde :is(#rueAcces48,#rueAccesGrue):is(:hover,:focus-visible) b{color:var(--cire)}
+#rueListe b,#rueAcces48 b,#ronde #rueAccesGrue b{font-style:italic;color:var(--plume)}#ronde :is(#rueAcces48,#rueAccesGrue) small{color:#6d431f}#ronde #rueAccesGrue{color:var(--cire)}
+#rueListe button i{color:#fff;border:2px solid var(--encre);line-height:30px;text-shadow:0 1px 2px #0008}
+html.bureau #ronde #ruePanneau button:focus-visible,#ronde button:focus-visible{outline:2.5px solid var(--cire);outline-offset:2px}
+#rueAcces48 i,.identite48>b{background:#7a2a18;border-color:var(--encre);color:#ffe0a2;box-shadow:inset 0 0 0 2px #e2a137}
+/* L'annonce d'un combat, le bilan */
+#ronde #rueAnnonce #rueAttente{color:var(--cire)}#rueAnnonce strong{font-style:italic}
+#ronde #ruePasser,#ronde #ruePasserIntro{padding:9px 17px 10px;font:italic 700 16px/1.1 Georgia,serif;color:var(--plume)}
+#rueResultat{backdrop-filter:none;background:#2b140859}
+#rueResultat .cartouche{padding:26px 46px 22px;min-width:340px}
+#rueResultat #rueIssue{color:#a3321b;text-shadow:0 2px 0 #fff3cf,0 3px 0 #2b140833;font-size:50px}#rueResultat.gagne #rueIssue{color:#14616c}
+#rueNeuf{color:#6d431f}#rueNeuf i{background:#e5c78c;box-shadow:0 0 0 1.5px #7b4a22aa}#rueNeuf i.libre{background:var(--cire)}@keyframes pastille{from{background:#e5c78c;transform:scale(.4)}}
+#rueResultat button,#ruePause button{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pCire);color:#fff3d6;font:italic 700 19px/1.1 Georgia,serif;text-shadow:0 1px 0 #5a120a}
+#rueResultat button{padding:12px 34px 14px}#ruePause button{padding:7px 20px 8px;font-size:15px}#rueResultat button::before{background:#ffd9a0;inset:auto 14px 3px;height:3px}
+#ruePause{padding:7px 14px 8px;gap:15px;color:var(--plume)}#ruePause strong{color:var(--plume)}
+/* Bernard */
+#ronde #panneauBernard{padding:16px 18px 14px}#ronde #panneauBernard h2{font-style:italic}#panneauBernard h3,#panneauBernard output{color:var(--cire)}
+#ronde #panneauBernard :is(.sonner,.pied .entier){background:none;border:1px solid transparent;border-radius:0;border-image:var(--pMer);color:#fff6dd;padding-inline:22px}#ronde #panneauBernard .sonner i{color:#d8f4ee}
+#ronde #panneauBernard :is(.allures,.gestes,.pied) button:not(.entier){background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);color:var(--plume)}
+#ronde #panneauBernard .allures button[aria-pressed=true]{color:#fff3d6;border-image:var(--pCire)}#panneauBernard input{accent-color:var(--cire)}
+@media(max-height:800px),(max-width:890px),(pointer:coarse){#ronde #panneauBernard .pied{background:linear-gradient(#f3dfae00,#f0d9a2 11px)}}
+/* Le 48 */
+#rueIndication48:after{display:none}#ronde #rueIndication48 b{color:var(--cire);font-style:italic}
+#ronde .passage48,#ronde #rueEmbarquer{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pCire);color:#fff3d6;font:italic 700 21px/1.1 Georgia,serif;text-shadow:0 1px 0 #5a120a;padding:11px 32px 13px;filter:drop-shadow(0 5px 6px #0006)}
+#ronde .passage48 kbd,#ronde #rueEmbarquer kbd{text-shadow:none}
+#rueSalle48 .identite48{color:#fff4d8}#ronde #rueSalle48 .identite48 :is(strong,small){color:#fff4d8;text-shadow:0 2px 0 #1c0d0a,0 0 8px #1c0d0a}#rueSalle48 .aide48,#rueSeuil48{color:#fff4d8}#ronde #rueSeuil48 :is(strong,small){color:#fff4d8;text-shadow:none}
+#ronde .outils48 button{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pBouton);color:var(--plume);font:italic 700 16px/1.1 Georgia,serif}#ronde .outils48 button[aria-pressed=true]{background:none;border-image:var(--pCire);color:#fff3d6;padding-inline:20px}
+/* La grue */
+#ronde #rueGrue button{border:1px solid transparent;border-radius:0;background:none;border-image:var(--pBouton);color:var(--plume)}
+#ronde #rueGrue button:hover{background:none;color:var(--cire)}#ronde #rueAngles button{border-image:none}
+#ronde #rueAngles button[aria-pressed=true]{background:none;border-image:var(--pMer);color:#fff6dd;padding-inline:20px}#ronde #rueGrue #rueAction{background:none;border-image:var(--pCire);color:#fff3d6;padding-inline:22px}
+#ronde #rueGrue #ruePoser{border-image:none;color:var(--cire);text-decoration:underline}
+#rueLivre{border-color:#7b4a2255;color:#6d431f}#rueConsigne{color:#6d431f}#rueEtape{font-style:italic}#rueSuivi .regle{background:#7b4a2233;box-shadow:none}#rueCourse{background:linear-gradient(95deg,#1c7f88,#a3321b)}
+#ronde #rueReessayer,#rueRecharger{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pCire);color:#fff3d6;font:italic 700 19px Georgia,serif;padding:12px 30px 13px}
+
+/* ---------- les grandes fenêtres : équipe, options, son, aide, bilans du duel */
+html #modal,html #modal:is(:has(#workshop),:has(#opponent)){border:1px solid transparent;border-radius:0;background:none;border-image:var(--pRouleaux);box-shadow:none;color:var(--plume);--gold:#a3321b;--a:#14616c;max-height:calc(100dvh - 92px);scrollbar-width:thin;scrollbar-color:#7b4a2299 transparent}
+html.bureau #modal,html.bureau #modal:has(#workshop){max-height:calc(var(--haut) - 92px)}
+html #modal[open]{animation:poseParchemin .28s cubic-bezier(.2,1.3,.4,1) both}
+html #modal::backdrop{background:#2b140859;backdrop-filter:none}
+#modal :is(h2,h3),#card h2{color:var(--plume);text-shadow:0 1px 0 #fff3cfaa}#modal h2{font-size:30px;font-style:italic}
+#modal :is(p,label,li,td,th,dt,dd,summary,#details,.row){color:var(--plume)}#modal :is(div,span,strong,b){color:inherit}#modal :is(small,em,#demoChat){color:#6d431f}
+#modal :is(select,input:not([type=checkbox]):not([type=range]):not([type=radio])),#modal label.choix3d select{background-color:#fff8e4;color:var(--plume);border:1.5px solid #7b4a22;border-radius:5px}
+#modal :is(input[type=checkbox],input[type=range],input[type=radio]){accent-color:var(--cire)}
+#modal button:not(.primary):not(.recruit):not([aria-pressed=true]),#modal button.verifyExact{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);box-shadow:none;color:var(--plume);text-shadow:none}
+#modal button:not(.primary):not(.recruit):hover:enabled{color:var(--cire);filter:none}
+#modal button.primary,#modal .primary{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pCire);box-shadow:none;color:#fff3d6;font:italic 700 20px/1.1 Georgia,serif;text-shadow:0 1px 0 #5a120a;padding:11px 30px 13px}
+#modal button[aria-pressed=true]:not(.recruit){background:none;border:1px solid transparent;border-radius:0;border-image:var(--pMer);color:#fff6dd;box-shadow:none;text-shadow:none}
+#modal :is(.roster,#editor,#bots,#laboratory,#fairLab){background:#fff3cf66;border:1.5px solid #7b4a2255;border-radius:4px}
+#modal:has(#workshop)>.row,html.bureau #modal:has(#workshop)>.row{background:linear-gradient(0deg,#f0d9a2 62%,#f0d9a200);border:0}
+#modal .recruit,#modal button.recruit:not(.primary):not([aria-pressed=true]){background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);box-shadow:none;color:var(--plume);text-shadow:none}
+#modal .recruit[aria-pressed=true],#modal #workshop .recruit[aria-pressed=true]{background:linear-gradient(90deg,#14616c3d,#14616c14);border-color:transparent;box-shadow:inset 5px 0 0 var(--mer)}
+#modal :is(#hero,.recruit) svg{background:#f0d59b;box-shadow:0 0 0 2px var(--encre)}
+#modal :is(.trait,.passifLigne){background:#14616c1c;border-color:#14616c66;color:var(--plume)}#modal :is(.trait b,.passifNom,.passifLigne strong){color:var(--mer)}#modal .passifLigne.actif{background:#a3321b1f;border-color:var(--cire)}
+#modal :is(#fairLab label,#fairLab h3,#fairLab p,#laboratory>p,#fairReport strong,#fairReport summary){color:var(--plume)}#modal .fairCards article,#modal #fairLab .fairMaps p{background:#7b4a221c;border-color:#7b4a2255}
+html.bureau #modal .reglagesBureau{border-color:#7b4a2244}
+
+/* ---------- le combat */
+main{--gold:#ffd35a}
+main>header{background:linear-gradient(180deg,#2b1408d9,#2b1408a6 60%,#2b140800);box-shadow:none;border:0}
+main>footer{background:linear-gradient(0deg,#2b1408ea,#2b1408bd 66%,#2b140800);box-shadow:none;border:0}
+.brand h1{font:italic 700 clamp(20px,2.1vw,31px)/1 Georgia,serif;color:#ffd35a;letter-spacing:-.6px;text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre),0 4px 0 var(--encre)}.brand h1:after{display:none}
+.marque3d{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);color:var(--plume);padding:6px 10px}
+main>header button{background:radial-gradient(circle at 36% 28%,#fffaf0,#f4dda8 62%,#d9ae69);border:2px solid var(--encre);color:var(--plume);box-shadow:0 2px 0 #2b1408cc}main>header button:hover:enabled{color:var(--cire);filter:none}
+#order .medal,#portrait{background:radial-gradient(#fbe9bd,#d9ae69);box-shadow:0 0 0 2.5px var(--encre)}#order .medal.selected{outline:3px solid #ffd35a;outline-offset:3px}
+main :is(#round,#tide){background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pPetit);padding:10px 17px 12px;color:var(--plume)}#round b,#tide b{color:var(--plume)}main #sea :is(#round,#tide) small{color:var(--cire)}
+main :is(#round #reliefLabels,#outils3d button),#outils3d button{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);box-shadow:none;color:var(--plume);font-weight:700;padding:7px 12px 8px}
+#round #reliefLabels:hover,#outils3d button:hover:enabled{background:none;color:var(--cire);filter:none}
+html.bureau :is(#recadre3d,#reglages3d,#reliefLabels)::after{color:var(--plume);background:#fffaf0;border-color:#7b4a22}
+main #sea>#hint{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pPetit);color:var(--plume);text-shadow:none;font-weight:600;padding:10px 20px 11px}
+.pourquoi{border-color:#7b4a2255}.pourquoi .oui{color:#23722c}.pourquoi .non{color:#8b6a45}
+main :is(#conseil,#tuto){background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pSimple);color:var(--plume);padding:14px 17px}
+main :is(#conseil,#tuto) .ok{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pMer);color:#fff6dd;padding:8px 20px}
+/* Le héros : son étiquette ; les sorts : des cartes ; la fin du tour : un ruban */
+main:not(.watching)>footer>.row:first-child{background:none;border:1px solid transparent;border-image:var(--pPetit);padding:7px 20px 8px 10px;color:var(--plume)}
+#card :is(p,#wear){color:var(--plume)}#card h2{font-style:italic}
+/* Les couleurs des camps, faites pour un fond sombre, passent en encre */
+#card small[style],#modal [style*=color]:not(input):not(button){filter:brightness(.48) saturate(1.5)}#card p span:first-of-type{color:var(--cire)!important}#card p span:last-of-type{color:var(--mer)!important}
+html.bureau #card{width:auto;min-width:226px}html.bureau #card :is(#wear,#passif){display:inline-block;vertical-align:middle;margin:0 8px 0 0}html.bureau #card p{margin:2px 0}
+#order .medal{color:var(--plume)}main>header #setup{color:var(--plume);text-shadow:none;font:italic 700 16px/1 Georgia,serif}
+main #passif{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);color:var(--mer);font-weight:700;padding:3px 11px 4px}
+main #orders{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);color:var(--cire)}
+main #actions button,main #actions button.rescueReady{background:none;border:1px solid transparent;border-radius:0;border-image:var(--pBouton);box-shadow:none;color:var(--plume);text-shadow:none;transition:transform .12s cubic-bezier(.3,1.6,.5,1),filter .12s}
+main #actions button :is(span,b+span),main #actions button:not(.on) span,main #actions button.on span,main #actions button.rescueReady span{color:#6d431f;font-weight:700}
+main #actions button:not(:disabled):hover{transform:translateY(-4px);filter:brightness(1.05) drop-shadow(0 6px 4px #0005)}
+main #actions button.on{transform:translateY(-8px);filter:drop-shadow(0 0 7px #ffd35a) drop-shadow(0 7px 5px #0006);color:var(--cire)}
+main #actions button:disabled{opacity:1;filter:grayscale(.55) brightness(.72)}
+#actions .talent{mix-blend-mode:normal;background-color:#06222f;border:2px solid var(--encre);border-radius:9px;box-sizing:border-box;box-shadow:inset 0 0 0 1.5px #ffdf96aa}
+html.bureau #actions kbd{color:var(--plume);background:#fffaf0;border:1.5px solid #7b4a22}
+main #end,main #end.primary,main #end:not(:disabled){background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pCire);color:#fff3d6;font:italic 700 21px/1.1 Georgia,serif;text-shadow:0 1px 0 #5a120a;padding:13px 34px 13px}
+main #end:disabled{filter:grayscale(.7) brightness(.8);opacity:1}html.bureau #end::after{color:var(--plume);background:#fffaf0;border-color:#5a120a}
+#end.pret:not(:disabled){animation:finirCire 1.25s ease-in-out infinite}@keyframes finirCire{50%{transform:scale(1.05);filter:brightness(1.18) drop-shadow(0 0 9px #ffd35a)}}
+.ca3{background:#fff3cfee;color:var(--plume);border-color:var(--encre)}.ca3.lien,.ca3.haut{background:#fff3cf;color:var(--cire);border-color:var(--encre)}
+.quip{color:var(--plume)}
+
+/* ---------- les pages du duel */
+html.duel main,html.duel #accueil{background:#1f86c4 url(interface/large.webp) 50% 100%/cover}
+html.duel #accueil h1,html.duel #accueil h2{color:#ffd35a;text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre),0 5px 0 var(--encre)}
+html.duel #accueil>:is(p,small),html.duel #accueil p{color:#fff8e4;text-shadow:0 1px 3px #04304a,0 0 9px #04304a}
+html.duel #accueil button,html.duel #accueil button:is(:hover,:focus-visible){background:none;border:1px solid transparent;border-radius:0;box-shadow:none;text-shadow:none;border-image:var(--pSimple);color:var(--plume);filter:drop-shadow(0 6px 7px #04202c55)}
+html.duel #accueil button:is(:hover,:focus-visible){transform:translateY(-4px);outline:none;filter:brightness(1.05) drop-shadow(0 11px 9px #04202c66)}
+html.duel #accueil button.primary,html.duel #accueil button.primary:is(:hover,:focus-visible){border-image:var(--pMer);color:#fff6dd;padding-inline:34px;text-shadow:0 2px 0 #0b3b44}
+html.duel #accueil .carte b{color:var(--plume)}html.duel #accueil .carte:is(:hover,:focus-visible) b{color:var(--cire)}html.duel #accueil .carte span,html.duel #accueil button small{color:#6d431f}
+#charge3d{background:#1f86c4 url(interface/large.webp) 50% 100%/cover}#charge3d b{color:#ffd35a;text-shadow:-2px -2px 0 var(--encre),2px -2px 0 var(--encre),-2px 2px 0 var(--encre),2px 2px 0 var(--encre)}
+#conseilEcran{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--pSimple);color:var(--plume)}
+@media(max-width:890px),(pointer:coarse){:root{--pRouleaux:url(interface/parchemin.webp) 130 fill/34px/14px stretch}#ronde #ruePanneau{max-height:calc(100dvh - 44px);width:min(760px,calc(100vw - 34px))}html #modal,html #modal:is(:has(#workshop),:has(#opponent)){max-height:calc(100dvh - 44px);max-width:calc(100vw - 34px)}}
+
+/* Derniers textes prévus pour un fond sombre, et repère du clavier à l'encre rouge */
+#modal legend,#modal.audio #audition,#modal #orders{color:var(--cire)!important}#modal label.choix3d input{accent-color:var(--cire)}
+#modal :is(select,input,textarea,button,summary):focus-visible{outline:2.5px solid var(--cire);outline-offset:1px}#modal textarea{background:#fff8e4;color:var(--plume);border:1.5px solid #7b4a22}
+@media(max-aspect-ratio:1/1){#menuPort #menuAppui{font-size:min(5vw,30px);border-width:9px 26px;bottom:9vh}#menuLogo{top:7vh}}
+@media(max-height:520px){.grimoire .rouleau{height:46px;top:-20px}.grimoire .rouleau.bas{top:auto;bottom:6px}#menuPort #menuRubrique{font-size:21px;margin:2px 4px 2px;padding-bottom:4px}}
+
+/* Un film qui ne vient pas, un quartier qui tarde : de quoi continuer */
+#filmPasser{position:absolute;left:50%;bottom:9vh;translate:-50% 0;border:12px solid;border-width:12px 38px;border-image:var(--pCire);background:none;border-radius:0;color:#fff3d6;font:italic 700 21px Georgia,serif;padding:6px 14px;cursor:pointer}
+#filmPasser[hidden]{display:none}
+#ronde #rueRevenir{position:fixed;left:50%;bottom:9vh;translate:-50% 0;z-index:92;border:1px solid transparent;border-radius:0;border-image:var(--pCire);background:none;box-shadow:none;color:#fff3d6;font:italic 700 20px Georgia,serif;padding:12px 32px 13px;cursor:pointer}
