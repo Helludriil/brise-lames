@@ -139,5 +139,97 @@ const Adversaire=(()=>{
   }
   return best.steps;
  }
- return {levels,plan};
+ // ---------- Expert : garder les meilleures suites, jouer dans sa tête les réponses des deux camps, puis choisir.
+ // Mêmes règles, mêmes équipes et mêmes tirages que le joueur : il ne regarde ni la graine, ni les marées qui ne sont pas affichées.
+ const EXPERT={largeur:26,fond:6,idees:18,finale:7,court:2,long:6,riposte:2};
+ function bilan(s,team){
+  if(s.winner!==null)return s.winner===team?10000-s.round:s.winner===2?0:-10000+s.round;
+  let n=0;const usure=s.round>9;
+  for(const u of s.units){
+   if(!u.hp)continue;
+   const k=u.team===team?1:-1;
+   if(u.role===6){n+=k*(4+u.hp*.4+Combat.species(u).damage*.7);continue}
+   n+=k*(48+u.hp*(usure&&k>0?.6:1)+u.shield*.6-(u.poison||0)*5-(u.mark?6:0)+((u.boost||0)+(u.pass||0))*.6+Combat.height(s,u.p)*1.5+(u.relayAP?3:0));
+   // Un blessé qu'on peut finir compte double : on le protège chez soi, on le vise en face
+   n-=k*Math.max(0,26-u.hp)*.5;
+   let gap=30;for(const v of s.units)if(v.hp&&v.team!==u.team&&v.role!==6)gap=Math.min(gap,dist(u.p,v.p));
+   n-=k*Math.max(0,gap-(u.role===1||u.role===4?1:3))*1.1;
+  }
+  for(const p of s.traps)n+=(p.team===team?1:-1)*3;
+  return n;
+ }
+ // Toutes les bonnes suites d'un tour, de la meilleure à la moins bonne, une seule par position finale
+ function suites(s){
+  const id=s.i,d=distances(s,active(s)),tout=[],seen=new Set();
+  let front=[{state:s,steps:[],score:value(s,id,d,3)}];tout.push(front[0]);
+  for(let depth=0;depth<EXPERT.fond&&front.length;depth++){
+   const pending=[];
+   for(const {state,steps} of front)for(const action of choices(state,steps,3)){
+    const path=[...steps,action];
+    if(isRoll(state,action[0])){tout.push({steps:path,avant:state,score:rollValue(state,action,path,id,d,3,true),roll:true});continue}
+    const next=copy(state);
+    if(!play(next,action[0],action[1],null)||!next.units[id].hp)continue;
+    const a=next.units[id],key=next.units.map(u=>[u.p,u.hp,u.kind,u.shield,u.relayAP,u.used,u.waits?.join('-'),u.charges,u.boost,u.pass,+!!u.linked,u.poison,+!!u.resistFlow,+!!u.mark].join('.')).join('/')+':'+[a.ap,a.mp,a.anchor,...next.traps.map(t=>t.p)].join(',');
+    if(seen.has(key))continue;seen.add(key);
+    const node={state:next,steps:path,score:value(next,id,d,3)};
+    tout.push(node);if(next.winner===null&&(a.ap||a.mp))pending.push(node);
+   }
+   front=pending.sort((a,b)=>b.score-a.score).slice(0,EXPERT.largeur);
+  }
+  return tout.sort((a,b)=>b.score-a.score);
+ }
+ // Finir ce tour, puis laisser jouer les n combattants suivants, chacun pour son camp
+ function* suivre(state,n,team){
+  const s=copy(state);
+  if(s.winner===null)play(s,'end',0,null);
+  for(let k=0;k<n&&s.winner===null;k++){
+   const id=s.i,tour=s.round;
+   for(const [a,p] of plan(s,EXPERT.riposte)){if(s.winner!==null||s.i!==id||s.round!==tour)break;if(!play(s,a,p,null))break}
+   if(s.winner===null&&s.i===id&&s.round===tour)play(s,'end',0,null);
+   yield;
+  }
+  return bilan(s,team);
+ }
+ function* juger(c,n,team){
+  if(!c.roll)return yield* suivre(c.state,n,team);
+  const u=active(c.avant),chance=u.lucky?.7:.5;let total=0;
+  for(const [haut,poids] of [[1,chance],[0,1-chance]]){
+   const s=copy(c.avant);
+   if(!play(s,...c.steps.at(-1),()=>haut))return -Infinity;
+   // Après le tirage, le jeu lui redonne la main : il finit son tour en connaissance du résultat
+   if(s.winner===null&&s.i===c.avant.i)for(const [a,p] of plan(s,EXPERT.riposte)){if(s.winner!==null||s.i!==c.avant.i)break;if(!play(s,a,p,null))break}
+   total+=poids*(yield* suivre(s,n,team));
+  }
+  return total;
+ }
+ function* expert(s){
+  if(s.winner!==null)return [];
+  const team=active(s).team,l=suites(s);yield;
+  const vus=new Set(),idees=[];
+  for(const c of l){
+   // Une même fin de tour atteinte dans un autre ordre n'apporte rien
+   const fin=c.roll?c.steps.join('|'):c.state.units.map(u=>[u.p,u.hp,u.shield,u.boost,u.poison,+!!u.mark,+!!u.anchor].join()).join('/')+c.state.traps.map(t=>t.p);
+   if(vus.has(fin))continue;vus.add(fin);idees.push(c);
+   if(idees.length>=EXPERT.idees)break;
+  }
+  const sur=idees[0].score;
+  for(const c of idees)c.note=(yield* juger(c,EXPERT.court,team))+(c.score-sur)*.12;
+  idees.sort((a,b)=>b.note-a.note);
+  const finale=idees.slice(0,EXPERT.finale);
+  for(const c of finale)c.note=(yield* juger(c,EXPERT.long,team))+(c.score-sur)*.12;
+  return finale.sort((a,b)=>b.note-a.note)[0].steps;
+ }
+ // D'une traite, pour les essais
+ function reflechir(s){const g=expert(s);let r;do r=g.next();while(!r.done);return r.value}
+ // Par petits morceaux, pour que l'image reste fluide pendant qu'il réfléchit
+ function penser(s){
+  const g=expert(copy(s));
+  return new Promise((ok,non)=>{(function suite(){
+   try{const t=performance.now();let r;do r=g.next();while(!r.done&&performance.now()-t<7);if(r.done)ok(r.value);else setTimeout(suite,4)}catch(e){non(e)}
+  })()});
+ }
+ // Dix trios sortis d’un tournoi entre 90 équipes tirées au sort, au même budget que le joueur
+ const trios=[[{"role":12,"kit":{"spells":[true,true,false,false,false,true],"rune":3,"items":[0,0,0,0,4,0]}},{"role":7,"kit":{"spells":[true,true,false,false,true,false],"rune":4,"items":[6,0,0,0,0,0]}},{"role":8,"kit":{"spells":[true,true,true,false,false,false],"rune":3,"items":[6,0,0,0,0,0]}}],[{"role":5,"kit":{"spells":[true,false,true,false,false,false,false,true],"rune":1,"items":[0,5,0,0,0,0]}},{"role":11,"kit":{"spells":[true,false,false,true,false,true],"rune":4,"items":[0,5,0,0,0,0]}},{"role":14,"kit":{"spells":[true,false,true,false,false,true],"rune":1,"items":[0,0,0,0,4,0]}}],[{"role":14,"kit":{"spells":[true,false,false,true,false,true],"rune":1,"items":[0,0,0,10,0,12]}},{"role":11,"kit":{"spells":[true,true,false,false,false,true],"rune":4,"items":[0,0,0,0,0,3]}},{"role":4,"kit":{"spells":[true,true,false,true,false,false],"rune":3,"items":[0,0,0,1,0,0]}}],[{"role":14,"kit":{"spells":[true,false,true,false,false,true],"rune":1,"items":[0,0,0,10,0,0]}},{"role":13,"kit":{"spells":[true,true,false,true,false,false],"rune":4,"items":[0,0,0,1,0,0]}},{"role":8,"kit":{"spells":[true,true,true,false,false,false],"rune":3,"items":[0,0,0,10,0,3]}}],[{"role":2,"kit":{"spells":[true,false,true,false,false,true],"rune":4,"items":[7,0,0,0,0,3]}},{"role":3,"kit":{"spells":[true,true,false,false,true,false],"rune":1,"items":[0,0,0,10,0,0]}},{"role":14,"kit":{"spells":[true,false,false,true,false,true],"rune":1,"items":[0,0,0,0,0,12]}}],[{"role":14,"kit":{"spells":[true,false,true,false,false,true],"rune":1,"items":[0,0,0,0,0,3]}},{"role":4,"kit":{"spells":[true,true,false,false,false,true],"rune":3,"items":[0,0,0,1,0,0]}},{"role":3,"kit":{"spells":[true,true,false,false,false,true],"rune":1,"items":[0,0,0,0,0,15]}}],[{"role":12,"kit":{"spells":[true,true,false,true,false,false],"rune":3,"items":[7,0,0,0,0,3]}},{"role":5,"kit":{"spells":[true,false,false,true,false,false,true,false],"rune":1,"items":[6,0,0,0,0,0]}},{"role":4,"kit":{"spells":[true,false,false,true,false,true],"rune":3,"items":[0,0,0,1,0,0]}}],[{"role":12,"kit":{"spells":[true,true,false,false,true,false],"rune":3,"items":[0,0,0,0,13,0]}},{"role":4,"kit":{"spells":[true,true,true,false,false,false],"rune":3,"items":[6,0,0,1,0,0]}},{"role":3,"kit":{"spells":[true,false,false,true,false,true],"rune":1,"items":[0,5,0,0,0,0]}}],[{"role":10,"kit":{"spells":[true,false,false,true,false,true],"rune":4,"items":[6,0,0,1,0,0]}},{"role":4,"kit":{"spells":[true,false,false,true,false,true],"rune":3,"items":[0,0,0,1,0,0]}},{"role":14,"kit":{"spells":[true,false,true,true,false,false],"rune":1,"items":[0,5,0,0,0,0]}}],[{"role":13,"kit":{"spells":[true,true,false,false,true,false],"rune":4,"items":[0,5,0,1,0,0]}},{"role":14,"kit":{"spells":[true,false,true,false,false,true],"rune":1,"items":[0,0,0,10,0,0]}},{"role":12,"kit":{"spells":[true,false,true,false,true,false],"rune":3,"items":[0,0,0,0,13,0]}}]];
+ const trio=(rand=Math.random)=>JSON.parse(JSON.stringify(trios[Math.floor(rand()*trios.length)]));
+ return {levels,plan,penser,reflechir,trio,EXPERT};
 })();

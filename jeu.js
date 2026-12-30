@@ -90,13 +90,14 @@ let parties=ready(),busy=false;
 const tideSeed=()=>1+Math.floor(Math.random()*1e8);
 const openingMap=({givre:1,faille:2})[new URLSearchParams(location.search).get('arene')];
 let s=Combat.duel(Number.isInteger(openingMap)?openingMap:0,parties,tideSeed()),mode='move',hover=-1,routes,tip;
-const difficulties=[...Adversaire.levels,'Spectateur'];
+const difficulties=[...Adversaire.levels,'Spectateur','Expert'];   // 4 reste le mode spectateur
 const explanation=[
  'Chaque joueur contrôle son équipe sur cet écran.',
  'L’IA joue au plus deux actions par combattant et s’arrête après un tirage au sort.',
  'L’IA combine déplacements et sorts pour attaquer, soigner ou protéger.',
  'L’IA compare plus de séquences et évalue les menaces, les pièges et la marée.',
- 'Auto compose et équipe les deux trios. Tu peux les modifier avant le duel.'
+ 'Auto compose et équipe les deux trios. Tu peux les modifier avant le duel.',
+ 'L’IA imagine les réponses des deux camps avant de jouer, avec un trio éprouvé. Même budget et mêmes tirages que toi.'
 ];
 let level=2,planned=null,timer;
 let replay=null;
@@ -158,7 +159,18 @@ async function runOpponent(single=false){
  if(watching()&&paused&&!single)return;
  if(!auto()||busy||!planned||Distance.enCombat())return;
  if($('modal').open||document.hidden||Accueil.ouvert()){timer=setTimeout(runOpponent,300);return}
- if(!replay&&!planned.moves)planned.moves=Adversaire.plan(s,aiLevel());
+ if(!replay&&!planned.moves){
+  if(aiLevel()!==5)planned.moves=Adversaire.plan(s,aiLevel());
+  else{
+   // L'expert réfléchit par petits morceaux : l'image continue de bouger, et un nouveau match annule sa réflexion
+   const moi=planned;$('hint').textContent='IA · Expert · Il réfléchit…';
+   let suite;try{suite=await (moi.pense??=Adversaire.penser(s))}catch{suite=Adversaire.plan(s,3)}
+   moi.pense=null;
+   if(planned!==moi||busy||!auto()||moi.moves)return;
+   moi.moves=suite;
+   if($('modal').open||Accueil.ouvert()||window.patrouille?.enRue){schedule();return}
+  }
+ }
  if(replay&&!replay.length){paused=true;planned=null;dialog('Replay incomplet','Ce combat ne peut pas être terminé. Lance une autre simulation.');return}
  const [n,p,roll]=replay?replay.shift():planned.moves.shift()||['end'];
  const actor=active(s);
@@ -893,6 +905,7 @@ function atelier(fresh=false,initial=level,ville=null){
  bindLab(()=>({draft,arena:Number($('mapChoice').value),levels:[0,1].map(n=>Number($('bot'+n).value))}));
  // À distance, chacun ne compose que son équipe ; le lieu est déjà choisi.
  const seulement=ville?0:Distance.salon()?Distance.camp():null;
+ if(fresh&&initial===5)draft[1]=Adversaire.trio();
  if(seulement!==null){
   draft=ready();t=seulement;choice=0;
   if(ville)draft[0]=structuredClone(ville.equipe);
@@ -998,7 +1011,7 @@ function atelier(fresh=false,initial=level,ville=null){
   refresh('Deux trios équipés · Clique sur un héros pour voir ses objets ou sur Auto pour relancer.');
  };
  // Contre le bot : compose seulement son équipe, la tienne ne bouge pas.
- $('randomFoe').onclick=()=>{draft[1]=autoParty();t=0;i=0;refresh('Équipe du bot tirée au hasard · Clique encore pour en changer.')};
+ $('randomFoe').onclick=()=>{draft[1]=choice===5?Adversaire.trio():autoParty();t=0;i=0;refresh('Équipe du bot tirée au hasard · Clique encore pour en changer.')};
  $('zero').onclick=()=>{draft=[[],[]];t=i=0;refresh()};
  $('pack').onclick=()=>{
   draft=ready();draft[0].reverse();t=i=0;

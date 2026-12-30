@@ -63,7 +63,7 @@ const Pose=(()=>{
   $('difficulty').value=level;$('difficulty').disabled=true;
   $('arena').classList.toggle('auto',auto||e.piece);
   playback();board();
-  if(auto&&!e.piece&&!loin(t))attend(()=>{const [i,p]=Placement.choisir(Combat,e.carte,t,l,e.poses,e.premier,Math.random,e.confie[t]&&!bot(t)?3:level===4?bots[t]:level);poser(l[i],p)},700);
+  if(auto&&!e.piece&&!loin(t))attend(()=>{const [i,p]=Placement.choisir(Combat,e.carte,t,l,e.poses,e.premier,Math.random,e.confie[t]&&!bot(t)?3:level===4?bots[t]:Math.min(3,level));poser(l[i],p)},700);
  }
  const portee=h=>{const p=Placement.profil(Combat,h).portee;return p===1?'Au contact':'Portée '+p};
  function poser(h,p){

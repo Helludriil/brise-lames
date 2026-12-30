@@ -45,13 +45,13 @@ const Accueil=(()=>{
  function mode_(){
   const carte=(nom,texte,n)=>bouton('<b>'+nom+'</b><span>'+texte+'</span>',()=>{choix={niveau:n,equipes:[]};equipe(0)},'carte');
   page('Contre qui joues-tu ?',[groupe('cartes',
-   carte('Ordinateur facile','Pour découvrir le jeu.',1),carte('Ordinateur normal','Il attaque, soigne et protège.',2),carte('Ordinateur difficile','Il prépare ses coups et lit la marée.',3),...(api.retourVille?[]:[carte('Un ami, même écran','À deux ici, chacun son tour.',0),
+   carte('Ordinateur facile','Pour découvrir le jeu.',1),carte('Ordinateur normal','Il attaque, soigne et protège.',2),carte('Ordinateur difficile','Il prépare ses coups et lit la marée.',3),carte('Ordinateur expert','Il devine tes réponses avant de jouer. Bon courage.',5),...(api.retourVille?[]:[carte('Un ami, même écran','À deux ici, chacun son tour.',0),
    bouton('<b>Un ami, à distance</b><span>Chacun chez soi, avec un lien ou un code.</span>',()=>Distance.accueil(),'carte')]))],titre);
  }
  // Cinq trios prêts : les 15 classes sont toutes jouables sans passer par l'atelier.
  const trios=()=>[['Simple et solide. Idéal pour débuter.',ready()[1]],['Beaucoup de dégâts, mais fragile.',ready()[0]],['Un mur, des sauts et de la chance.',specialTeam(0)],['Attirer, empoisonner, soutenir.',specialTeam(1)],['Frapper fort, de près comme de loin.',specialTeam(2)]];
  function equipe(camp){
-  const suite=e=>{if(choix.distance){Distance.choisi(e);return}choix.equipes[camp]=structuredClone(e);if(choix.niveau===0&&!camp)equipe(1);else{if(choix.niveau)choix.equipes[1]=autoParty();arene()}};
+  const suite=e=>{if(choix.distance){Distance.choisi(e);return}choix.equipes[camp]=structuredClone(e);if(choix.niveau===0&&!camp)equipe(1);else{if(choix.niveau)choix.equipes[1]=choix.niveau===5?Adversaire.trio():autoParty();arene()}};
   const l=trios().map(([texte,e])=>bouton('<i>'+e.map(h=>face({role:h.role,team:camp},50)).join('')+'</i><b>'+e.map(h=>roles[h.role].name).join(' · ')+'</b><span>'+texte+'</span>',()=>suite(e),'carte'));
   l.push(bouton('<b>Surprise</b><span>Trois héros tirés au hasard, déjà équipés.</span>',()=>suite(autoParty()),'carte'));
   l.push(bouton('<b>Composer moi-même</b><span>L’atelier complet : classes, objets, runes et sorts.</span>',()=>atelier(!choix.distance,choix.niveau),'carte'));
